@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import ProductCard, { ProductSkeleton } from "@/components/ProductCard";
 import QuickViewModal from "@/components/QuickViewModal";
-import { productService, categoryService } from "@/lib/services";
+import { productService, categoryService, contactService } from "@/lib/services";
 import {
   Search,
   ArrowRight,
@@ -108,25 +108,22 @@ const SPACES = [
   },
 ];
 
-/* ─── Reviews ─── */
-const REVIEWS = [
+/* ─── Studio Standards ─── */
+const STUDIO_STANDARDS = [
   {
-    name: "Ananya Sharma",
-    location: "Mumbai, Maharashtra",
-    rating: 5,
-    text: "The Aurelia Grande clock is absolutely stunning. The metallic finish catches light beautifully and it's become the centrepiece of our living room. Packaging was immaculate.",
+    title: "Ahmedabad Craft Studio",
+    subtitle: "In-House Production",
+    text: "Every wall piece is drafted, CNC-cut, layered, and hand-finished by our artisans in Ahmedabad using anti-corrosion primers and lasting surface coatings.",
   },
   {
-    name: "Rohan Mehta",
-    location: "Ahmedabad, Gujarat",
-    rating: 5,
-    text: "We ordered custom wall panels for our restaurant. The Pavira team was incredibly responsive and the final pieces exceeded our expectations. True artisanship.",
+    title: "Protective Crated Dispatch",
+    subtitle: "Pan-India Delivery",
+    text: "Each artwork travels in reinforced shock-absorbing packaging with live tracking updates. Orders above ₹999 qualify for complimentary shipping.",
   },
   {
-    name: "Priya Kapoor",
-    location: "New Delhi",
-    rating: 5,
-    text: "I've purchased three pieces now and each one is better than the last. The quality of materials and the attention to detail is unmatched. Highly recommend.",
+    title: "Tailored Proportions",
+    subtitle: "Home & Trade Support",
+    text: "Need bespoke wall dimensions or curated finishes for a residential or hospitality project? Consult directly with our design concierge.",
   },
 ];
 
@@ -775,47 +772,33 @@ export default function ProductsClient() {
         </div>
       </section>
 
-      {/* ────────────────────────── §9 CUSTOMER REVIEWS ────────────────────────── */}
+      {/* ────────────────────────── §9 STUDIO STANDARDS ────────────────────────── */}
       <section className="py-20 md:py-28 bg-[#F9F6F0]">
         <div className="container mx-auto px-6 md:px-12 max-w-7xl">
           <div className="text-center mb-14">
             <p className="text-[10px] uppercase tracking-[0.35em] text-[#D4AF37] font-semibold mb-3">
-              Testimonials
+              The Pavira Standard
             </p>
             <h2 className="text-3xl md:text-4xl font-serif text-[#1A1A1A]">
-              Loved in Beautiful Spaces
+              Designed for Enduring Spaces
             </h2>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {REVIEWS.map((review, idx) => (
+            {STUDIO_STANDARDS.map((item, idx) => (
               <div
                 key={idx}
-                className="bg-white p-8 border border-border/40"
+                className="bg-white p-8 border border-border/40 flex flex-col justify-between"
               >
-                {/* Stars */}
-                <div className="flex items-center gap-0.5 mb-4">
-                  {[...Array(review.rating)].map((_, i) => (
-                    <Star
-                      key={i}
-                      size={14}
-                      className="fill-[#D4AF37] text-[#D4AF37]"
-                    />
-                  ))}
-                </div>
-
-                {/* Quote */}
-                <p className="text-sm text-[#1A1A1A] font-light leading-relaxed mb-6 italic">
-                  &ldquo;{review.text}&rdquo;
-                </p>
-
-                {/* Author */}
-                <div className="border-t border-border/40 pt-4">
-                  <p className="text-xs font-semibold text-[#1A1A1A]">
-                    {review.name}
+                <div>
+                  <p className="text-[10px] uppercase tracking-[0.25em] text-[#D4AF37] font-semibold mb-2">
+                    {item.subtitle}
                   </p>
-                  <p className="text-[10px] text-muted-foreground mt-0.5">
-                    {review.location}
+                  <h3 className="text-lg font-serif text-[#1A1A1A] mb-3">
+                    {item.title}
+                  </h3>
+                  <p className="text-sm text-[#1A1A1A]/80 font-light leading-relaxed">
+                    {item.text}
                   </p>
                 </div>
               </div>
@@ -887,11 +870,24 @@ export default function ProductsClient() {
             inspiration for your space.
           </p>
           <form
-            onSubmit={(e) => {
+            onSubmit={async (e) => {
               e.preventDefault();
-              if (email) {
+              if (!email.trim()) return;
+              try {
+                await contactService.sendInquiry({
+                  name: "Newsletter Subscriber",
+                  email: email.trim(),
+                  subject: "Newsletter Subscription",
+                  message: `Please add ${email.trim()} to collection updates.`,
+                });
                 toast("Thank you for subscribing!", "success");
                 setEmail("");
+              } catch (err: any) {
+                toast(
+                  err?.response?.data?.message ||
+                    "Unable to subscribe right now. Please try again.",
+                  "error"
+                );
               }
             }}
             className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto"

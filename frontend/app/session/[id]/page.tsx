@@ -3,7 +3,7 @@ import SessionClient from "./SessionClient";
 import PublicLayout from "@/components/layout/PublicLayout";
 
 interface SessionPageProps {
-  params: Promise<{ id: string }> | { id: string };
+  params: Promise<{ id: string }>;
 }
 
 export async function generateMetadata({ params }: SessionPageProps): Promise<Metadata> {

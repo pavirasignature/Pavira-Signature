@@ -160,19 +160,31 @@ export default async function ProductDetailPage({
   }
 
   const url = `https://pavirasignature.in/products/${product.slug || product.id}`;
-  let imageUrl = "https://pavirasignature.in/logo.png";
-  if (product.images && product.images.length > 0) {
-    imageUrl = getAbsoluteUrl(product.images[0].url);
-  } else if (product.image) {
-    imageUrl = getAbsoluteUrl(product.image);
+  const validImages: string[] = [];
+  if (Array.isArray(product.images)) {
+    for (const img of product.images) {
+      const rawUrl = typeof img === "string" ? img : img?.url;
+      if (rawUrl && !rawUrl.includes("file://")) {
+        validImages.push(getAbsoluteUrl(rawUrl));
+      }
+    }
   }
+  if (validImages.length === 0 && product.image && !product.image.includes("file://")) {
+    validImages.push(getAbsoluteUrl(product.image));
+  }
+  const primaryImageUrl = validImages[0] || "https://pavirasignature.in/logo.png";
 
-  const jsonLd = {
+  const realReviewCount =
+    (Array.isArray(product.reviews) ? product.reviews.length : 0) ||
+    Number(product.numReviews || 0);
+  const realRating = Number(product.rating || 0);
+
+  const jsonLd: Record<string, any> = {
     "@context": "https://schema.org",
     "@type": "Product",
     name: product.name,
     description: product.description,
-    image: imageUrl,
+    image: validImages.length > 0 ? validImages : primaryImageUrl,
     brand: {
       "@type": "Brand",
       name: "Pavira Signature",
@@ -187,14 +199,15 @@ export default async function ProductDetailPage({
           ? "https://schema.org/InStock"
           : "https://schema.org/OutOfStock",
     },
-    aggregateRating: product.rating
-      ? {
-          "@type": "AggregateRating",
-          ratingValue: product.rating,
-          reviewCount: product.numReviews || 1,
-        }
-      : undefined,
   };
+
+  if (realReviewCount > 0 && realRating > 0) {
+    jsonLd.aggregateRating = {
+      "@type": "AggregateRating",
+      ratingValue: realRating,
+      reviewCount: realReviewCount,
+    };
+  }
 
   const breadcrumbJsonLd = {
     "@context": "https://schema.org",

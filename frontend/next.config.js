@@ -76,14 +76,13 @@ const nextConfig = {
   // The experimental feature creates React 18-style elements incompatible with
   // React 19's static generation worker.
 
-  // Skip ESLint during production build (lint locally instead)
+  // Enforce ESLint and TypeScript checks during builds
   eslint: {
-    ignoreDuringBuilds: true,
+    ignoreDuringBuilds: false,
   },
 
-  // Allow TS errors to not block build on Vercel CI
   typescript: {
-    ignoreBuildErrors: true,
+    ignoreBuildErrors: false,
   },
 
   // Disable webpack warnings

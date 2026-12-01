@@ -3,31 +3,38 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { productService } from "@/lib/services";
+import { productService, featuredProductService } from "@/lib/services";
 import ProductCard, { ProductSkeleton } from "@/components/ProductCard";
 import {
   ArrowRight,
   CheckCircle2,
-  Star,
+  ShieldCheck,
+  Truck,
+  Sparkles,
 } from "lucide-react";
 
 export default function HomeClient() {
   const [featuredProducts, setFeaturedProducts] = useState<any[]>([]);
+  const [bestSellers, setBestSellers] = useState<any[]>([]);
   const [loadingProducts, setLoadingProducts] = useState(true);
 
   useEffect(() => {
-    const fetchFeatured = async () => {
+    const fetchCollections = async () => {
       try {
-        const res = await productService.getProducts({ limit: 6 });
-        const list = res.data?.products || res.data || [];
-        setFeaturedProducts(Array.isArray(list) ? list.slice(0, 6) : []);
+        const [prodRes, bestRes] = await Promise.all([
+          productService.getProducts({ limit: 6 }),
+          featuredProductService.getBestSellers(4).catch(() => []),
+        ]);
+        const list = Array.isArray(prodRes.data) ? prodRes.data : [];
+        setFeaturedProducts(list.slice(0, 6));
+        setBestSellers(Array.isArray(bestRes) ? bestRes.slice(0, 4) : []);
       } catch (err) {
-        console.error("Failed to fetch featured products", err);
+        console.error("Failed to fetch collections", err);
       } finally {
         setLoadingProducts(false);
       }
     };
-    fetchFeatured();
+    fetchCollections();
   }, []);
 
   const categories = [
@@ -132,60 +139,21 @@ export default function HomeClient() {
     },
   ];
 
-  const customerReviews = [
+  const studioGuarantees = [
     {
-      name: "Rohit & Meera Singhania",
-      city: "Bandra, Mumbai",
-      quote:
-        "The sheer weight and finish of the wall clock exceeded our expectations. It looks like an architectural installation rather than a decor piece. Zero ticking sound.",
-      product: "Aura Silent Wall Clock",
-      photo:
-        "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=600&q=80",
+      title: "Direct Studio Craftsmanship",
+      desc: "Every clock, wall panel, and metal art piece is designed and finished in-house at our Ahmedabad studio without third-party markups.",
+      icon: Sparkles,
     },
     {
-      name: "Ar. Ananya Deshmukh",
-      city: "Bengaluru",
-      quote:
-        "We specified Pavira's layered wall panels for a penthouse living room project. The precision cutting and bevel edges are exceptional. The client loved it instantly.",
-      product: "Gilded Lotus 3D Wall Art",
-      photo:
-        "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=600&q=80",
+      title: "Insured Crated Transit",
+      desc: "Reinforced protective packaging and tracked pan-India courier delivery, with free shipping on orders above ₹999.",
+      icon: Truck,
     },
     {
-      name: "Vikramaditya Rao",
-      city: "Jubilee Hills, Hyderabad",
-      quote:
-        "Arrived in heavy wooden crating without a scratch. The matte finish and brushed gold accents reflect ambient warm lighting beautifully in the evening.",
-      product: "Metallic CNC Wall Panel",
-      photo:
-        "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=600&q=80",
-    },
-  ];
-
-  const instagramPosts = [
-    {
-      id: 1,
-      image:
-        "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=600&q=80",
-      tag: "@interior_curations",
-    },
-    {
-      id: 2,
-      image:
-        "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=600&q=80",
-      tag: "@studio.ahmedabad",
-    },
-    {
-      id: 3,
-      image:
-        "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=600&q=80",
-      tag: "@modern_indian_homes",
-    },
-    {
-      id: 4,
-      image:
-        "https://images.unsplash.com/photo-1615873968403-89e068629265?auto=format&fit=crop&w=600&q=80",
-      tag: "@pavirasignature",
+      title: "Custom Proportions & Support",
+      desc: "Bespoke wall dimensions, trade pricing for architects, and responsive post-delivery assistance from our concierge.",
+      icon: ShieldCheck,
     },
   ];
 
@@ -455,45 +423,70 @@ export default function HomeClient() {
 
 
 
-      {/* 8. CUSTOMER REVIEWS (Loved by Design-Led Homes) */}
+      {/* BEST SELLING COLLECTION (Shown when best sellers exist) */}
+      {bestSellers.length > 0 && (
+        <section className="py-20 bg-[#F9F6F0] border-t border-border/60">
+          <div className="container mx-auto px-6 max-w-7xl">
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-12 gap-4 border-b border-border/60 pb-6">
+              <div>
+                <p className="text-xs uppercase tracking-[0.25em] text-[#D4AF37] font-semibold mb-2">
+                  Collector Favorites
+                </p>
+                <h2 className="text-3xl md:text-4xl font-brand text-[#1A1A1A]">
+                  Best-Selling Pieces
+                </h2>
+              </div>
+              <Link
+                href="/products"
+                className="inline-flex items-center gap-2 text-xs uppercase tracking-widest font-semibold text-[#0C3A2E] hover:text-[#D4AF37] transition-colors"
+              >
+                <span>Shop Best Sellers</span>
+                <ArrowRight size={14} />
+              </Link>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+              {bestSellers.map((product: any) => (
+                <ProductCard
+                  key={product._id || product.id}
+                  product={product}
+                />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 8. CLIENT ASSURANCES & STUDIO GUARANTEES */}
       <section className="py-24 bg-background">
         <div className="container mx-auto px-6 max-w-6xl">
           <div className="text-center mb-16 max-w-2xl mx-auto">
             <p className="text-xs uppercase tracking-[0.25em] text-[#D4AF37] font-semibold mb-2">
-              Verified Feedback
+              Studio Assurance
             </p>
             <h2 className="text-3xl md:text-4xl font-brand text-[#1A1A1A] mb-4">
-              Loved by Design-Led Homes
+              Crafted With Accountability
             </h2>
             <p className="text-sm text-muted-foreground font-light">
-              Trusted by homeowners, interior designers, and architects across
-              India.
+              Built for homeowners, interior designers, and architects across
+              India with transparent pricing and quality assurance.
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {customerReviews.map((rev, idx) => (
+            {studioGuarantees.map((item, idx) => (
               <div
                 key={idx}
                 className="bg-white border border-border/80 p-8 flex flex-col justify-between"
               >
                 <div>
-                  <div className="flex gap-1 text-[#D4AF37] mb-5">
-                    {[...Array(5)].map((_, i) => (
-                      <Star key={i} size={16} className="fill-[#D4AF37]" />
-                    ))}
+                  <div className="w-11 h-11 rounded-full bg-[#0C3A2E]/10 text-[#0C3A2E] flex items-center justify-center mb-5">
+                    <item.icon size={20} strokeWidth={1.7} />
                   </div>
-                  <p className="text-sm text-[#1A1A1A] font-light leading-relaxed mb-6 italic">
-                    &ldquo;{rev.quote}&rdquo;
-                  </p>
-                </div>
-                <div className="border-t border-border/60 pt-4 mt-auto">
-                  <p className="text-sm font-semibold text-[#1A1A1A]">
-                    {rev.name}
-                  </p>
-                  <p className="text-xs text-muted-foreground">{rev.city}</p>
-                  <p className="text-[11px] text-[#0C3A2E] font-medium mt-1">
-                    Verified purchase: {rev.product}
+                  <h3 className="text-lg font-semibold text-[#1A1A1A] mb-3">
+                    {item.title}
+                  </h3>
+                  <p className="text-sm text-muted-foreground font-light leading-relaxed">
+                    {item.desc}
                   </p>
                 </div>
               </div>

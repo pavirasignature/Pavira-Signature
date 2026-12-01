@@ -3,8 +3,10 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { wishlistAPI } from "@/lib/api";
+import { getAbsoluteUrl } from "@/lib/config";
 import { Heart, ShoppingCart, Trash2 } from "lucide-react";
 import Header from "@/components/navigation/Header";
 import { useStore } from "@/store/useStore";
@@ -181,24 +183,33 @@ export default function WishlistPage() {
                   transition={{ delay: index * 0.1 }}
                   className="group bg-white border border-[#1A1A1A]/10 hover:border-[#0C3A2E] transition-all duration-300 relative flex flex-col"
                 >
-                  {/* Product Image Placeholder/Icon */}
+                  {/* Product Image */}
                   <div className="relative h-72 bg-[#F9F6F0] flex items-center justify-center overflow-hidden border-b border-[#1A1A1A]/5">
-                    <div className="text-6xl opacity-20 group-hover:scale-105 transition-transform duration-700">
-                      🎨
-                    </div>
-                    
-                    {/* Hover Actions */}
-                    <div className="absolute inset-0 bg-[#0C3A2E]/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-start justify-end p-4">
-                      <motion.button
-                        whileHover={{ scale: 1.05 }}
-                        whileTap={{ scale: 0.95 }}
-                        onClick={() => handleRemove(item.product._id)}
-                        className="p-2.5 bg-white text-[#A85751] shadow-sm hover:bg-[#A85751] hover:text-white transition-colors"
-                        title="Remove from wishlist"
-                      >
-                        <Trash2 size={16} />
-                      </motion.button>
-                    </div>
+                    <Link href={`/products/${item.product._id}`} className="relative w-full h-full block">
+                      <Image
+                        src={
+                          item.product.image && !item.product.image.includes("file://")
+                            ? getAbsoluteUrl(item.product.image)
+                            : "/placeholder.jpg"
+                        }
+                        alt={item.product.name}
+                        fill
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                        className="object-cover object-center group-hover:scale-105 transition-transform duration-700"
+                      />
+                    </Link>
+
+                    {/* Remove Action */}
+                    <motion.button
+                      whileHover={{ scale: 1.05 }}
+                      whileTap={{ scale: 0.95 }}
+                      onClick={() => handleRemove(item.product._id)}
+                      aria-label={`Remove ${item.product.name} from wishlist`}
+                      className="absolute top-3 right-3 z-10 p-2.5 bg-white text-[#A85751] shadow-sm hover:bg-[#A85751] hover:text-white transition-colors"
+                      title="Remove from wishlist"
+                    >
+                      <Trash2 size={16} />
+                    </motion.button>
                   </div>
 
                   {/* Product Info */}
@@ -206,15 +217,17 @@ export default function WishlistPage() {
                     <p className="text-[#1A1A1A]/50 text-xs uppercase tracking-[0.2em] mb-2 line-clamp-1">
                       {typeof item.product.category === 'object' && item.product.category ? (item.product.category as any).name : item.product.category || "Decor"}
                     </p>
-                    <h3 className="font-brand text-lg mb-3 line-clamp-2 text-[#1A1A1A] group-hover:text-[#0C3A2E] transition-colors leading-snug">
-                      {item.product.name}
-                    </h3>
+                    <Link href={`/products/${item.product._id}`}>
+                      <h3 className="font-brand text-lg mb-3 line-clamp-2 text-[#1A1A1A] group-hover:text-[#0C3A2E] transition-colors leading-snug">
+                        {item.product.name}
+                      </h3>
+                    </Link>
                     
                     <div className="mt-auto pt-4 flex items-center justify-between">
                       <p className="text-lg font-semibold text-[#1A1A1A]">
                         ₹{item.product.price?.toLocaleString("en-IN")}
                       </p>
-                      {item.product.rating && (
+                      {typeof item.product.rating === "number" && item.product.rating > 0 && (
                         <div className="flex items-center gap-1.5 bg-[#F9F6F0] px-2 py-1">
                           <span className="text-[#D4AF37] text-xs">★</span>
                           <span className="text-xs font-semibold text-[#1A1A1A]">{item.product.rating.toFixed(1)}</span>

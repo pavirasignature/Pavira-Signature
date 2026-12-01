@@ -17,11 +17,14 @@ interface Product {
   id?: string;
   name: string;
   price: number;
+  compareAtPrice?: number;
   description: string;
   rating: number;
+  numReviews?: number;
   category: any;
   image?: string;
-  images?: { url: string }[];
+  images?: Array<{ url: string } | string>;
+  specifications?: Array<{ key: string; value: string }> | Record<string, any>;
   reviews?: any[];
   stock?: number;
   updatedAt?: string;
@@ -99,79 +102,96 @@ export default function ProductDetailClient({ product }: { product: Product }) {
     });
   };
 
-  const getProductImage = (prod: Product) => {
-    const isValidRemoteUrl = (url: string) => {
-      if (!url) return false;
-      if (url.includes("file://") || url.includes("D:") || url.includes("Downloads")) return false;
-      return isExternalUrl(url) || url.startsWith("/") || url.startsWith("uploads/");
-    };
-
-    if (prod.images && prod.images.length > 0) {
-      for (const img of prod.images) {
-        if (isValidRemoteUrl(img.url)) return getAbsoluteUrl(img.url);
-      }
-    }
-
-    if (prod.image && isValidRemoteUrl(prod.image)) {
-      return getAbsoluteUrl(prod.image);
-    }
-    return "https://images.unsplash.com/photo-1513542789411-b6a5d4f31634?auto=format&fit=crop&w=1000&q=80";
+  const isValidRemoteUrl = (url: string) => {
+    if (!url) return false;
+    if (url.includes("file://") || url.includes("D:") || url.includes("Downloads")) return false;
+    return isExternalUrl(url) || url.startsWith("/") || url.startsWith("uploads/");
   };
 
-  const mainImage = getProductImage(product);
+  // Build gallery strictly from authentic uploaded product images
+  const rawImageUrls: string[] = [];
+  if (Array.isArray(product.images)) {
+    for (const img of product.images) {
+      const url = typeof img === "string" ? img : img?.url;
+      if (url && isValidRemoteUrl(url)) {
+        const abs = getAbsoluteUrl(url);
+        if (!rawImageUrls.includes(abs)) rawImageUrls.push(abs);
+      }
+    }
+  }
+  if (product.image && isValidRemoteUrl(product.image)) {
+    const abs = getAbsoluteUrl(product.image);
+    if (!rawImageUrls.includes(abs)) rawImageUrls.unshift(abs);
+  }
 
-  // Exact 7-Image Structure required for luxury e-commerce storytelling
-  const galleryImages = [
+  const galleryImages =
+    rawImageUrls.length > 0
+      ? rawImageUrls.map((url, idx) => ({
+          url,
+          label: idx === 0 ? "Primary View" : `Detail View ${idx + 1}`,
+        }))
+      : [
+          {
+            url: "/placeholder.jpg",
+            label: product.name || "Product Preview",
+          },
+        ];
+
+  // Parse authentic specifications stored on the product
+  const parsedSpecs: Array<{ label: string; value: string }> = [];
+  if (Array.isArray(product.specifications)) {
+    for (const item of product.specifications) {
+      if (item?.key && item?.value) {
+        parsedSpecs.push({ label: String(item.key), value: String(item.value) });
+      }
+    }
+  } else if (product.specifications && typeof product.specifications === "object") {
+    for (const [k, v] of Object.entries(product.specifications)) {
+      if (k && v !== undefined && v !== null && String(v).trim() !== "") {
+        parsedSpecs.push({ label: k, value: String(v) });
+      }
+    }
+  }
+
+  const dimensionSpec = parsedSpecs.find((s) => /dimension|size/i.test(s.label));
+  const studioDetails: Array<{ label: string; value: string }> = [
+    ...parsedSpecs,
     {
-      url: mainImage,
-      label: "Image 1: Room Lifestyle",
-      desc: "Beautiful room lifestyle shot showing scale and ambiance",
+      label: "Availability",
+      value: isOutOfStock
+        ? "Currently Out of Stock"
+        : typeof product.stock === "number"
+        ? `${product.stock} ${product.stock === 1 ? "unit" : "units"} ready to ship`
+        : "Available",
     },
     {
-      url: "https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?auto=format&fit=crop&w=1000&q=80",
-      label: "Image 2: Straight Product Shot",
-      desc: "Straight, distortion-free view showing true proportions",
+      label: "Origin",
+      value: "Designed & handcrafted in our Ahmedabad studio",
     },
     {
-      url: "https://images.unsplash.com/photo-1563861826100-9cb868fdbe1c?auto=format&fit=crop&w=1000&q=80",
-      label: "Image 3: Material & Finish",
-      desc: "Macro close-up of texture, beveling and hand-finished edges",
+      label: "Packaging & Transit",
+      value: "Shock-absorbing reinforced protective packaging with tracking",
     },
     {
-      url: "https://images.unsplash.com/photo-1578301978693-85fa9c0320b9?auto=format&fit=crop&w=1000&q=80",
-      label: "Image 4: Side Profile",
-      desc: "Side profile detailing 18mm – 25mm structural relief depth",
-    },
-    {
-      url: "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1000&q=80",
-      label: "Image 5: Wall Reference",
-      desc: "Size reference on an 8–12 ft living room wall",
-    },
-    {
-      url: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=80",
-      label: "Image 6: Packaging",
-      desc: "Shockproof wooden crate packaging engineered for transit",
-    },
-    {
-      url: "https://images.unsplash.com/photo-1583847268964-b28dc8f51f92?auto=format&fit=crop&w=1000&q=80",
-      label: "Image 7: Installation",
-      desc: "Concealed dual bracket mounting on solid or drywall",
+      label: "Care Instructions",
+      value: "Dust gently with a dry microfiber cloth; avoid abrasive or solvent cleaners",
     },
   ];
 
-  // 10 Key Structured Specifications
-  const productDetails = [
-    { label: "Material", value: "High-density composite & structural aerospace-grade aluminum" },
-    { label: "Finish", value: "Multi-stage anti-corrosion primer with hand-rubbed matte textures" },
-    { label: "Dimensions", value: "120 × 80 cm (Custom sizing available on request)" },
-    { label: "Thickness", value: "18mm – 25mm architectural depth" },
-    { label: "Weight", value: "4.8 kg (Substantial, rigid construction)" },
-    { label: "Colour", value: "Deep forest green, brushed gold & natural charcoal tones" },
-    { label: "Mounting", value: "Concealed heavy-duty bracket system (Hardware included)" },
-    { label: "What's included", value: "Artwork, precision mounting kit, spirit level, installation template" },
-    { label: "Production time", value: "5–7 business days crafted in our Ahmedabad workshop" },
-    { label: "Care instructions", value: "Wipe with dry microfiber cloth; avoid solvent cleaners" },
-  ];
+  const realReviewCount =
+    (Array.isArray(product.reviews) ? product.reviews.length : 0) ||
+    Number(product.numReviews || 0);
+  const realRating = Number(product.rating || 0);
+  const hasDiscount =
+    typeof product.compareAtPrice === "number" &&
+    product.compareAtPrice > product.price;
+  const discountPct = hasDiscount
+    ? Math.round(
+        ((product.compareAtPrice! - product.price) / product.compareAtPrice!) *
+          100
+      )
+    : 0;
+  const maxSelectableQty = Math.min(100, product.stock || 100);
 
   return (
     <div className="bg-background text-foreground pt-28 pb-24">
@@ -243,32 +263,33 @@ export default function ProductDetailClient({ product }: { product: Product }) {
               </div>
             </div>
 
-            {/* Thumbnail Strip (7 items) */}
-            <div className="grid grid-cols-4 sm:grid-cols-7 gap-2 pt-2">
-              {galleryImages.map((img, idx) => (
-                <button
-                  key={idx}
-                  onClick={() => setActiveImageIndex(idx)}
-                  className={`aspect-square relative overflow-hidden bg-[#F2EFE9] border transition-all ${
-                    activeImageIndex === idx
-                      ? "border-[#0C3A2E] ring-2 ring-[#0C3A2E]/20"
-                      : "border-border hover:border-foreground/40 opacity-75 hover:opacity-100"
-                  }`}
-                  title={img.label}
-                >
-                  <Image
-                    src={img.url}
-                    alt={img.label}
-                    fill
-                    sizes="100px"
-                    className="object-cover object-center"
-                  />
-                </button>
-              ))}
-            </div>
-            <p className="text-xs text-muted-foreground font-light mt-1 italic">
-              {galleryImages[activeImageIndex].desc}
-            </p>
+            {/* Thumbnail Strip (shown when multiple authentic images exist) */}
+            {galleryImages.length > 1 && (
+              <div className="grid grid-cols-4 sm:grid-cols-6 gap-2 pt-2">
+                {galleryImages.map((img, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    aria-label={`View ${img.label}`}
+                    onClick={() => setActiveImageIndex(idx)}
+                    className={`aspect-square relative overflow-hidden bg-[#F2EFE9] border transition-all ${
+                      activeImageIndex === idx
+                        ? "border-[#0C3A2E] ring-2 ring-[#0C3A2E]/20"
+                        : "border-border hover:border-foreground/40 opacity-75 hover:opacity-100"
+                    }`}
+                    title={img.label}
+                  >
+                    <Image
+                      src={img.url}
+                      alt={`${product.name} - ${img.label}`}
+                      fill
+                      sizes="100px"
+                      className="object-cover object-center"
+                    />
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* RIGHT: BUYING PANEL (STICKY) */}
@@ -284,78 +305,95 @@ export default function ProductDetailClient({ product }: { product: Product }) {
                   {product.name}
                 </h1>
 
-                {/* Rating & Reviews */}
-                <div className="flex items-center gap-3">
-                  <div className="flex text-[#D4AF37]">
-                    {[...Array(5)].map((_, i) => (
-                      <Star
-                        key={i}
-                        size={14}
-                        className={i < Math.round(product.rating || 5) ? "fill-[#D4AF37]" : "text-gray-300"}
-                      />
-                    ))}
+                {/* Rating & Reviews (only rendered if real reviews exist) */}
+                {realReviewCount > 0 && realRating > 0 ? (
+                  <div className="flex items-center gap-3">
+                    <div className="flex text-[#D4AF37]">
+                      {[...Array(5)].map((_, i) => (
+                        <Star
+                          key={i}
+                          size={14}
+                          className={
+                            i < Math.round(realRating)
+                              ? "fill-[#D4AF37]"
+                              : "text-gray-300"
+                          }
+                        />
+                      ))}
+                    </div>
+                    <span className="text-xs text-muted-foreground">
+                      {realRating.toFixed(1)} ({realReviewCount}{" "}
+                      {realReviewCount === 1 ? "verified review" : "verified reviews"})
+                    </span>
                   </div>
-                  <span className="text-xs text-muted-foreground">
-                    ({product.reviews?.length || 28} verified reviews)
-                  </span>
-                </div>
+                ) : (
+                  <p className="text-xs uppercase tracking-wider text-muted-foreground">
+                    Handcrafted Signature Edition
+                  </p>
+                )}
               </div>
 
-              {/* Price & Inclusions */}
-              <div className="border-y border-border/80 py-5 space-y-1">
-                <div className="flex items-baseline gap-3">
+              {/* Price & Authentic Stock Status */}
+              <div className="border-y border-border/80 py-5 space-y-1.5">
+                <div className="flex flex-wrap items-baseline gap-3">
                   <span className="text-3xl font-sans font-bold text-[#1A1A1A] tracking-tight">
                     ₹{product.price.toLocaleString("en-IN")}
                   </span>
-                  <span className="text-xs uppercase tracking-wider text-[#2A7D6B] font-semibold">
-                    In Stock · Ready to Dispatch
+                  {hasDiscount && (
+                    <>
+                      <span className="text-base text-muted-foreground line-through">
+                        ₹{product.compareAtPrice!.toLocaleString("en-IN")}
+                      </span>
+                      <span className="text-xs font-semibold text-[#0C3A2E] bg-[#D4AF37]/20 px-2 py-0.5">
+                        Save {discountPct}%
+                      </span>
+                    </>
+                  )}
+                  <span
+                    className={`text-xs uppercase tracking-wider font-semibold ${
+                      isOutOfStock
+                        ? "text-[#A85751]"
+                        : typeof product.stock === "number" && product.stock <= 3
+                        ? "text-[#B8860B]"
+                        : "text-[#2A7D6B]"
+                    }`}
+                  >
+                    {isOutOfStock
+                      ? "Out of Stock"
+                      : typeof product.stock === "number" && product.stock <= 3
+                      ? `Low Stock · Only ${product.stock} left`
+                      : "In Stock · Ready to Dispatch"}
                   </span>
                 </div>
                 <p className="text-xs text-muted-foreground font-light">
-                  All taxes included. Free insured crated delivery nationwide.
+                  Free shipping on orders above ₹999. Dispatched with protective packaging.
                 </p>
               </div>
 
               {/* Description */}
               <p className="text-sm font-light text-[#1A1A1A]/85 leading-relaxed">
-                {product.description ||
-                  "Original geometric artwork engineered with layered depth, anti-corrosive powder finishes, and architectural proportions. Designed to serve as a calming, sophisticated focal point in contemporary Indian interiors."}
+                {product.description}
               </p>
 
-              {/* Size Quick Summary */}
-              <div className="p-4 bg-[#F2EFE9] border border-border text-xs space-y-1">
-                <div className="flex justify-between font-medium text-[#1A1A1A]">
-                  <span>Standard Dimension:</span>
-                  <span>120 × 80 cm (47 × 31.5 in)</span>
+              {/* Authentic Dimension Summary (shown when specified on product) */}
+              {dimensionSpec && (
+                <div className="p-4 bg-[#F2EFE9] border border-border text-xs space-y-1">
+                  <div className="flex justify-between font-medium text-[#1A1A1A]">
+                    <span>{dimensionSpec.label}:</span>
+                    <span>{dimensionSpec.value}</span>
+                  </div>
                 </div>
-                <div className="flex justify-between text-muted-foreground font-light">
-                  <span>Recommended Wall:</span>
-                  <span>8–12 ft wide living/dining wall</span>
-                </div>
-              </div>
+              )}
 
-              {/* B4: Honest Swatches (Mock/Fallback) */}
-              <div className="pt-2">
-                <p className="text-xs font-semibold uppercase tracking-wider text-[#1A1A1A] mb-3">
-                  Frame Finish
+              {/* Custom sizing/finish consultation note */}
+              <div className="pt-1">
+                <p className="text-xs text-muted-foreground font-light">
+                  Looking for custom dimensions or bespoke finishes?{" "}
+                  <Link href="/contact?subject=Custom Inquiry" className="underline text-[#0C3A2E] hover:text-[#1A1A1A] font-medium">
+                    Consult our studio team
+                  </Link>
+                  .
                 </p>
-                <div className="flex gap-3">
-                  <button className="w-8 h-8 rounded-full bg-black ring-2 ring-offset-2 ring-[#0C3A2E]" title="Matte Black" />
-                  <button className="w-8 h-8 rounded-full bg-[#D4AF37] ring-1 ring-border hover:ring-[#0C3A2E] ring-offset-2 transition-all" title="Brushed Gold" />
-                  <button className="w-8 h-8 rounded-full bg-[#8C7A6B] ring-1 ring-border hover:ring-[#0C3A2E] ring-offset-2 transition-all" title="Antique Bronze" />
-                </div>
-                <p className="text-[10px] text-muted-foreground mt-2 font-light">
-                  Need a custom finish? <Link href="/contact" className="underline hover:text-[#1A1A1A]">Contact our design team.</Link>
-                </p>
-              </div>
-
-              {/* D2: White-Glove Delivery Upgrade */}
-              <div className="flex items-start gap-3 p-3 border border-border/60 bg-[#FDFBF7] mt-4">
-                <input type="checkbox" id="white-glove" className="mt-0.5 accent-[#0C3A2E]" />
-                <label htmlFor="white-glove" className="text-xs cursor-pointer select-none">
-                  <span className="font-semibold text-[#1A1A1A] block">Add White-Glove Installation (+₹2,500)</span>
-                  <span className="text-muted-foreground font-light">Professional unwrapping, wall mounting, and debris removal.</span>
-                </label>
               </div>
 
               {/* Actions */}
@@ -364,6 +402,8 @@ export default function ProductDetailClient({ product }: { product: Product }) {
                   {/* Quantity */}
                   <div className="flex items-center border border-border bg-white">
                     <button
+                      type="button"
+                      aria-label="Decrease quantity"
                       onClick={() => setQuantity(Math.max(1, quantity - 1))}
                       disabled={quantity <= 1 || isOutOfStock}
                       className="px-3.5 py-3 text-muted-foreground hover:text-foreground disabled:opacity-30"
@@ -372,8 +412,10 @@ export default function ProductDetailClient({ product }: { product: Product }) {
                     </button>
                     <span className="text-xs font-bold w-7 text-center">{quantity}</span>
                     <button
-                      onClick={() => setQuantity(Math.min(product.stock || 10, quantity + 1))}
-                      disabled={quantity >= (product.stock || 10) || isOutOfStock}
+                      type="button"
+                      aria-label="Increase quantity"
+                      onClick={() => setQuantity(Math.min(maxSelectableQty, quantity + 1))}
+                      disabled={quantity >= maxSelectableQty || isOutOfStock}
                       className="px-3.5 py-3 text-muted-foreground hover:text-foreground disabled:opacity-30"
                     >
                       +
@@ -382,6 +424,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
 
                   {/* Add to Cart */}
                   <button
+                    type="button"
                     onClick={handleAddToCart}
                     disabled={isOutOfStock}
                     className="flex-1 bg-[#0C3A2E] text-white hover:bg-[#0C3A2E]/90 py-3.5 px-6 text-xs uppercase tracking-[0.2em] font-semibold transition-colors disabled:bg-[#A85751] disabled:opacity-50 flex items-center justify-center gap-2"
@@ -391,6 +434,8 @@ export default function ProductDetailClient({ product }: { product: Product }) {
 
                   {/* Wishlist */}
                   <button
+                    type="button"
+                    aria-label="Save to Wishlist"
                     onClick={handleWishlist}
                     title="Save to Wishlist"
                     className={`px-4 border transition-colors flex items-center justify-center ${
@@ -405,7 +450,13 @@ export default function ProductDetailClient({ product }: { product: Product }) {
 
                 {/* Direct Checkout Button */}
                 <button
+                  type="button"
                   onClick={() => {
+                    if (!token) {
+                      toast.error("Please sign in to proceed to checkout");
+                      router.push("/login");
+                      return;
+                    }
                     handleAddToCart();
                     if (!isOutOfStock) router.push("/checkout");
                   }}
@@ -420,31 +471,31 @@ export default function ProductDetailClient({ product }: { product: Product }) {
               <div className="grid grid-cols-2 gap-4 pt-4 border-t border-border/80 text-xs text-muted-foreground">
                 <div className="flex items-center gap-2">
                   <Truck size={16} className="text-[#0C3A2E]" />
-                  <span>Insured Crated Shipping</span>
+                  <span>Insured Protective Shipping</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <ShieldCheck size={16} className="text-[#0C3A2E]" />
-                  <span>Quality Assured in Ahmedabad</span>
+                  <span>Crafted in Ahmedabad</span>
                 </div>
               </div>
             </div>
           </div>
         </div>
 
-        {/* 10-POINT SPECIFICATIONS SECTION */}
+        {/* SPECIFICATIONS SECTION */}
         <div className="pt-16 pb-20 border-t border-border">
           <div className="max-w-4xl mx-auto">
             <div className="text-center mb-12">
               <p className="text-xs uppercase tracking-[0.25em] text-[#D4AF37] font-semibold mb-2">
-                Technical Specifications
+                Product Overview
               </p>
               <h2 className="text-2xl md:text-3xl font-brand text-[#1A1A1A]">
-                Product Details
+                Specifications & Care
               </h2>
             </div>
 
             <div className="bg-white border border-border/90 divide-y divide-border/60">
-              {productDetails.map((detail, idx) => (
+              {studioDetails.map((detail, idx) => (
                 <div
                   key={idx}
                   className="grid grid-cols-1 sm:grid-cols-12 p-4 text-sm hover:bg-[#FDFBF7] transition-colors"
@@ -560,8 +611,12 @@ export default function ProductDetailClient({ product }: { product: Product }) {
           </div>
         </div>
 
-        {/* E3: Trust & Social Proof / Reviews */}
-        <ProductReviews />
+        {/* Client Reviews */}
+        <ProductReviews
+          reviews={product.reviews || []}
+          rating={product.rating || 0}
+          numReviews={product.numReviews || 0}
+        />
 
         {/* C3: Complete The Look / Related Products */}
         <RelatedProducts productId={product._id || product.id || ""} />
