@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Nunito } from "next/font/google";
 import Script from "next/script";
 // @ts-ignore - CSS import
 import "./globals.css";
@@ -7,13 +6,6 @@ import "@/styles/scroll-restoration.css";
 import ClientBody from "@/components/ClientBody";
 import AutoRefreshWidget from "@/components/AutoRefreshWidget";
 import ScrollRestoration from "@/components/ScrollRestoration";
-
-const nunito = Nunito({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700", "800", "900"],
-  variable: "--font-nunito",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: {
@@ -81,12 +73,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html
-      lang="en"
-      className={`${nunito.variable}`}
-      suppressHydrationWarning
-    >
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <link
+          rel="preload"
+          href="/fonts/nunito-latin.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
