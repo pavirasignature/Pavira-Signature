@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { authAPI } from "@/lib/api";
 import toast from "react-hot-toast";
+import AuthBackdrop from "@/components/AuthBackdrop";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
@@ -72,7 +73,9 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <main className="min-h-screen w-full bg-[#F9F6F0] text-[#1A1A1A] selection:bg-[#0C3A2E] selection:text-white relative overflow-hidden">
+    <main className="min-h-screen w-full bg-[#F9F6F0] text-[#1A1A1A] selection:bg-[#0C3A2E] selection:text-white relative isolate overflow-hidden">
+      <AuthBackdrop />
+
       {/* Top Navigation */}
       <div className="fixed top-0 left-0 right-0 z-50 px-6 md:px-10 py-5 flex items-center justify-between pointer-events-none">
         <Link
@@ -91,9 +94,9 @@ export default function ForgotPasswordPage() {
       </div>
 
       {/* Split Editorial Layout */}
-      <div className="min-h-screen flex flex-col lg:flex-row">
+      <div className="min-h-screen flex flex-col lg:flex-row relative z-10">
         {/* Left Panel — Brand Story & Security Assurances */}
-        <div className="hidden lg:flex w-1/2 relative overflow-hidden items-center justify-center bg-white">
+        <div className="hidden lg:flex w-1/2 relative overflow-hidden items-center justify-center bg-white/75">
           <div
             className="absolute inset-0 opacity-[0.03]"
             style={{

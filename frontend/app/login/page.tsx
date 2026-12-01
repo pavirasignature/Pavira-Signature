@@ -8,6 +8,7 @@ import { authAPI } from "@/lib/api";
 import { Eye, EyeOff, Mail, Lock, ArrowLeft } from "lucide-react";
 import { useStore } from "@/store/useStore";
 import toast from "react-hot-toast";
+import AuthBackdrop from "@/components/AuthBackdrop";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -121,7 +122,8 @@ export default function LoginPage() {
   };
 
   return (
-    <main className="min-h-screen w-full bg-[#F9F6F0] text-[#1A1A1A] selection:bg-[#0C3A2E] selection:text-white relative overflow-hidden">
+    <main className="min-h-screen w-full bg-[#F9F6F0] text-[#1A1A1A] selection:bg-[#0C3A2E] selection:text-white relative isolate overflow-hidden">
+      <AuthBackdrop />
 
       {/* Back to Home — top left */}
       <div className="fixed top-0 left-0 right-0 z-50 px-6 md:px-10 py-5">
@@ -135,10 +137,10 @@ export default function LoginPage() {
       </div>
 
       {/* Split Layout */}
-      <div className="min-h-screen flex flex-col lg:flex-row">
+      <div className="min-h-screen flex flex-col lg:flex-row relative z-10">
 
         {/* Left Panel — Brand Story (hidden on mobile) */}
-        <div className="hidden lg:flex w-1/2 relative overflow-hidden items-center justify-center bg-white">
+        <div className="hidden lg:flex w-1/2 relative overflow-hidden items-center justify-center bg-white/75">
           {/* Subtle texture overlay */}
           <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg width=\'60\' height=\'60\' viewBox=\'0 0 60 60\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cg fill=\'none\' fill-rule=\'evenodd\'%3E%3Cg fill=\'%23ffffff\' fill-opacity=\'1\'%3E%3Cpath d=\'M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z\'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")' }} />
           

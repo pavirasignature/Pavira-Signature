@@ -8,6 +8,7 @@ import { authAPI } from "@/lib/api";
 import { Eye, EyeOff, Mail, Lock, User, ArrowLeft } from "lucide-react";
 import toast from "react-hot-toast";
 import { PremiumMandala } from "@/components/PremiumVisuals";
+import AuthBackdrop from "@/components/AuthBackdrop";
 
 export default function SignupPage() {
   const router = useRouter();
@@ -127,7 +128,7 @@ export default function SignupPage() {
   };
 
   return (
-    <main className="min-h-screen w-full flex bg-background text-foreground selection:bg-accent selection:text-white">
+    <main className="relative isolate min-h-screen w-full flex bg-background text-foreground selection:bg-accent selection:text-white">
       {/* Left Panel - Storytelling (Hidden on mobile) */}
       <div className="hidden lg:flex w-[60%] relative overflow-hidden items-center justify-center bg-white">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(212,175,55,0.15)_0%,rgba(255,255,255,1)_100%)] z-0" />
@@ -163,6 +164,7 @@ export default function SignupPage() {
 
       {/* Right Panel - Auth Card */}
       <div className="w-full lg:w-[40%] flex flex-col relative min-h-screen bg-gradient-to-br from-[#112F24] to-[#07241D] overflow-y-auto">
+        <AuthBackdrop tone="dark" />
         
         {/* Mobile Mandala Background - Only visible on small screens */}
         <motion.div
