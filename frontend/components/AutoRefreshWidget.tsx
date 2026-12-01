@@ -15,6 +15,8 @@ export default function AutoRefreshWidget() {
     
     // Check for a new deployment version
     const checkVersion = async () => {
+      if (document.visibilityState !== "visible") return;
+
       try {
         const res = await fetch(`/api/version?t=${Date.now()}`, { cache: 'no-store' });
         if (res.ok) {
@@ -38,13 +40,22 @@ export default function AutoRefreshWidget() {
       }
     };
 
-    // Check for new deployments every 10 seconds
-    const timer = setInterval(checkVersion, 10000);
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        void checkVersion();
+      }
+    };
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
+    // Keep deployment checks infrequent while checking immediately when a user returns.
+    const timer = setInterval(checkVersion, 60000);
     
     // Initial check after 5 seconds
     const initialTimer = setTimeout(checkVersion, 5000);
 
     return () => {
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
       clearInterval(timer);
       clearTimeout(initialTimer);
     };

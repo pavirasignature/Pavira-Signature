@@ -294,11 +294,10 @@ export default function HomeClient() {
             {loadingProducts ? (
               [...Array(6)].map((_, i) => <ProductSkeleton key={i} />)
             ) : featuredProducts.length > 0 ? (
-              featuredProducts.map((product: any, idx: number) => (
+              featuredProducts.map((product: any) => (
                 <ProductCard
                   key={product._id || product.id}
                   product={product}
-                  priority={idx < 3}
                   onQuickView={setQuickViewProduct}
                 />
               ))

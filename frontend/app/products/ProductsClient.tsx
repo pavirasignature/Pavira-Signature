@@ -310,7 +310,6 @@ export default function ProductsClient() {
           alt="Luxury interior with Pavira Signature wall décor"
           fill
           priority
-          unoptimized
           className="object-cover object-center"
           sizes="100vw"
         />
@@ -424,11 +423,10 @@ export default function ProductsClient() {
             </div>
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
-              {featuredProducts.slice(0, 4).map((product, i) => (
+              {featuredProducts.slice(0, 4).map((product) => (
                 <ProductCard
                   key={product._id || product.id}
                   product={product}
-                  priority={i < 2}
                   onQuickView={(p) => setQuickViewProduct(p)}
                 />
               ))}
@@ -624,11 +622,10 @@ export default function ProductsClient() {
               </div>
             ) : (
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
-                {products.map((product, idx) => (
+                {products.map((product) => (
                   <ProductCard
                     key={product._id || product.id}
                     product={product}
-                    priority={idx < 4}
                     onQuickView={(p) => setQuickViewProduct(p)}
                   />
                 ))}
