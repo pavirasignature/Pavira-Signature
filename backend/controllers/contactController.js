@@ -70,15 +70,6 @@ exports.submitInquiry = async (req, res) => {
       return sendError(
         res,
         429,
-        "You have already submitted this inquiry recently. Please wait 10 minutes before resubmitting, or email us directly at connect@pavirasignature.in.",
-      );
-    }
-
-    // SECURITY CHECK #3: Duplicate Submission Detection
-    if (isDuplicateSubmission(cleanData.email, cleanData.message)) {
-      return sendError(
-        res,
-        429,
         "You have already submitted this inquiry recently. Please wait 10 minutes before resubmitting, or email us directly at care@pavirasignature.in.",
       );
     }

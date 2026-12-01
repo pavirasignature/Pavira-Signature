@@ -83,10 +83,10 @@ export default function ProfessionalsPage() {
           <div className="container mx-auto px-6 max-w-3xl text-center">
             <h2 className="text-3xl font-brand mb-8">Join the Trade Program</h2>
             <p className="text-muted-foreground font-light mb-12">
-              To apply for a trade account and receive our B2B catalogue, please send an email to <strong className="text-foreground">connect@pavirasignature.in</strong> with your company details, GST certificate (if applicable), and website/portfolio link.
+              To apply for a trade account and receive our B2B catalogue, please send an email to <strong className="text-foreground">care@pavirasignature.in</strong> with your company details, GST certificate (if applicable), and website/portfolio link.
             </p>
             <Link 
-              href="mailto:connect@pavirasignature.in?subject=Trade Account Application"
+              href="mailto:care@pavirasignature.in?subject=Trade Account Application"
               className="inline-block bg-[#0C3A2E] text-white px-8 py-4 uppercase tracking-widest text-xs font-semibold hover:bg-[#0C3A2E]/90 transition-colors"
             >
               Apply via Email

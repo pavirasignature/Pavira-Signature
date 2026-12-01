@@ -92,7 +92,7 @@ export default function RootLayout({
               url: "https://pavirasignature.in",
               logo: "https://pavirasignature.in/logo.png",
               description: "Contemporary wall decor designed and crafted in Ahmedabad - statement clocks, metal wall art, canvas, and designer decor pieces.",
-              email: "connect@pavirasignature.in",
+              email: "care@pavirasignature.in",
               contactPoint: {
                 "@type": "ContactPoint",
                 telephone: "+91-84878-16296",
