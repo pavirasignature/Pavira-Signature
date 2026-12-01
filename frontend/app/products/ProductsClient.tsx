@@ -306,15 +306,16 @@ export default function ProductsClient() {
       <section className="relative w-full h-[70vh] md:h-[85vh] overflow-hidden">
         {/* Hero Image */}
         <Image
-          src="/collections-hero.jpg"
+          src="https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/collections/collections-hero.jpg"
           alt="Luxury interior with Pavira Signature wall décor"
           fill
           priority
+          unoptimized
           className="object-cover object-center"
           sizes="100vw"
         />
         {/* Gradient Overlay */}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#F9F6F0]/90 via-[#F9F6F0]/50 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#F9F6F0]/95 via-[#F9F6F0]/80 to-transparent" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#F9F6F0]/40 via-transparent to-transparent" />
 
         {/* Hero Content */}

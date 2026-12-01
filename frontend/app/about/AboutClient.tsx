@@ -107,9 +107,11 @@ export default function AboutClient() {
 
             <div className="lg:col-span-6 relative aspect-[4/3] w-full overflow-hidden bg-muted border border-border">
               <Image
-                src="/about-craftsmanship.jpg"
+                src="https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/collections/about-craftsmanship.jpg"
                 alt="Master artisan hand-finishing architectural layered wall decor in our studio"
                 fill
+                priority
+                unoptimized
                 sizes="(max-width: 1024px) 100vw, 50vw"
                 className="object-cover object-center"
               />

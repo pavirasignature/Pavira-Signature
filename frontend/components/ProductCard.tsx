@@ -142,7 +142,10 @@ export default function ProductCard({ product, priority = false, onQuickView }: 
     if (onQuickView) onQuickView(product);
   };
 
-  const [isImageLoaded, setIsImageLoaded] = React.useState(false);
+  const [imgSrc, setImgSrc] = React.useState(productImg);
+  React.useEffect(() => {
+    setImgSrc(productImg);
+  }, [productImg]);
   const categoryName = typeof product.category === "object" && product.category ? product.category.name : product.category || "Decor";
 
   // Material/dimension line
@@ -160,15 +163,17 @@ export default function ProductCard({ product, priority = false, onQuickView }: 
       <div className="relative aspect-[4/5] w-full overflow-hidden bg-[#F2EFE9]">
         <Link href={`/products/${product.slug}`} className="block relative w-full h-full">
           <Image
-            src={productImg}
+            src={imgSrc}
             alt={`${product.name} - Pavira Signature Decor`}
             fill
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
             priority={priority}
-            className={`object-cover object-center scale-100 group-hover:scale-[1.04] transition-transform duration-700 ease-out ${
-              isImageLoaded ? "opacity-100" : "opacity-0"
-            }`}
-            onLoad={() => setIsImageLoaded(true)}
+            className="object-cover object-center scale-100 group-hover:scale-[1.04] transition-transform duration-700 ease-out"
+            onError={() => {
+              if (imgSrc !== config.images.productPlaceholder) {
+                setImgSrc(config.images.productPlaceholder);
+              }
+            }}
           />
         </Link>
 
