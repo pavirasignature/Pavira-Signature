@@ -4,8 +4,8 @@
   "git": {
     "deploymentEnabled": true
   },
-  "installCommand": "npm install --legacy-peer-deps",
-  "buildCommand": "NEXT_IGNORE_INCORRECT_LOCKFILE=1 npm run build",
+  "installCommand": "node -e \"const{spawnSync}=require('child_process'),e={...process.env};for(const k of Object.keys(e))if(k.toLowerCase().replace(/-/g,'_')==='npm_config_cache_dir')delete e[k];process.exit(spawnSync('npm',['install','--legacy-peer-deps'],{stdio:'inherit',env:e,shell:process.platform==='win32'}).status??1)\"",
+  "buildCommand": "NEXT_IGNORE_INCORRECT_LOCKFILE=1 node -e \"const{spawnSync}=require('child_process'),e={...process.env};for(const k of Object.keys(e))if(k.toLowerCase().replace(/-/g,'_')==='npm_config_cache_dir')delete e[k];process.exit(spawnSync('npm',['run','build'],{stdio:'inherit',env:e,shell:process.platform==='win32'}).status??1)\"",
   "env": {
     "NEXT_IGNORE_INCORRECT_LOCKFILE": "1"
   },
