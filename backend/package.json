@@ -8,6 +8,7 @@
     "seed": "node seed.js",
     "build": "echo 'Backend is a Node.js/Express app, no build needed'",
     "lint": "echo 'No lint script needed for backend'",
+    "test:guest-cart-role": "node tests/guest_cart_role.test.js",
     "test:seed-guard": "node tests/seed_production_guard.test.js",
     "test": "node tests/security_and_flow.test.js"
   },

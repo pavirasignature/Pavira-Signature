@@ -14,7 +14,7 @@ async function getOrCreateGuest(sessionId) {
       lastName: "User",
       email: email,
       password: crypto.randomBytes(32).toString("hex"),
-      role: "guest",
+      role: "customer",
       cart: []
     });
   }
