@@ -10,6 +10,7 @@ let _app: any = null;
 let _supabase: any = null;
 let _generateToken: any = null;
 let _generateSessionId: any = null;
+let _recordUserSession: any = null;
 
 function getExpressApp() {
   if (!_app) {
@@ -57,6 +58,18 @@ function getGenerateSessionId() {
     }
   }
   return _generateSessionId;
+}
+
+function getRecordUserSession() {
+  if (!_recordUserSession) {
+    try {
+      // @ts-ignore
+      _recordUserSession = require("../../../../backend/utils/session").recordUserSession;
+    } catch (e) {
+      console.error("[NextAuth] Failed to load recordUserSession util:", e);
+    }
+  }
+  return _recordUserSession;
 }
 
 // ─── Build NextAuth options ────────────────────────────────────────────────────
@@ -173,8 +186,9 @@ function buildNextAuthOptions(): NextAuthOptions {
                   throw new Error("Account is blocked or deactivated");
                 }
 
-                // Allot a fresh session ID for this login
+                // Allot a fresh session ID for this login and persist in DB
                 const generateSessionId = getGenerateSessionId();
+                const recordUserSession = getRecordUserSession();
                 const freshSessionId = generateSessionId
                   ? generateSessionId()
                   : null;
@@ -182,10 +196,20 @@ function buildNextAuthOptions(): NextAuthOptions {
                   try {
                     const supabaseClient = getSupabase();
                     if (supabaseClient) {
-                      await supabaseClient
-                        .from("users")
-                        .update({ sessionId: freshSessionId })
-                        .eq("id", dbUser.id);
+                      if (recordUserSession) {
+                        await recordUserSession({
+                          supabase: supabaseClient,
+                          userId: dbUser.id,
+                          email: dbUser.email,
+                          sessionId: freshSessionId,
+                          authProvider: "google",
+                        });
+                      } else {
+                        await supabaseClient
+                          .from("users")
+                          .update({ sessionId: freshSessionId })
+                          .eq("id", dbUser.id);
+                      }
                     }
                   } catch (sessionError) {
                     console.error(

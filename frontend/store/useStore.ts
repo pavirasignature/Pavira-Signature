@@ -108,6 +108,24 @@ export const useStore = create<StoreState>()(
         }
       },
       logout: () => {
+        const currentToken = get().token || getStoredAuth().token;
+        const currentSession = get().sessionId || getStoredSessionId();
+        if (typeof window !== "undefined" && currentToken) {
+          import("@/lib/api")
+            .then(({ default: api }) =>
+              api.post(
+                "/auth/logout",
+                {},
+                {
+                  headers: {
+                    Authorization: `Bearer ${currentToken}`,
+                    ...(currentSession ? { "x-auth-session-id": currentSession } : {}),
+                  },
+                },
+              ),
+            )
+            .catch(() => {});
+        }
         set({
           user: null,
           token: null,

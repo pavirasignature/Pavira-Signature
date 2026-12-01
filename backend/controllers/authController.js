@@ -8,7 +8,7 @@ const { generateToken, verifyToken } = require("../utils/jwt");
 const { sendError, sendSuccess } = require("../utils/response");
 const { sendWelcomeEmail, sendVerificationEmail, sendPasswordResetEmail } = require("../utils/email");
 const { supabase } = require("../utils/supabase");
-const { generateSessionId } = require("../utils/session");
+const { generateSessionId, recordUserSession, endUserSession } = require("../utils/session");
 const crypto = require("crypto");
 const bcrypt = require("bcryptjs");
 
@@ -113,6 +113,15 @@ exports.register = async (req, res) => {
       return sendError(res, 500, "Error creating user", insertError.message);
     }
 
+    await recordUserSession({
+      supabase,
+      userId: newUser.id,
+      email: newUser.email,
+      sessionId,
+      authProvider: "register",
+      req,
+    });
+
     if (requiresVerification) {
       try {
         await sendVerificationEmail(newUser.email, newUser.firstName, verificationToken);
@@ -206,12 +215,16 @@ exports.login = async (req, res) => {
       .update({ lastLogin: new Date().toISOString() })
       .eq("id", user.id);
 
-    // Allot a fresh session ID for this login
+    // Allot a fresh session ID for this login and persist tracking in DB
     const sessionId = generateSessionId();
-    await supabase
-      .from("users")
-      .update({ sessionId })
-      .eq("id", user.id);
+    await recordUserSession({
+      supabase,
+      userId: user.id,
+      email: user.email,
+      sessionId,
+      authProvider: "password",
+      req,
+    });
 
     const isRemember = Boolean(rememberMe);
 
@@ -403,12 +416,16 @@ exports.googleLogin = async (req, res) => {
       .update({ lastLogin: new Date().toISOString() })
       .eq("id", user.id);
 
-    // Allot a fresh session ID for this login
+    // Allot a fresh session ID for this login and persist tracking in DB
     const sessionId = generateSessionId();
-    await supabase
-      .from("users")
-      .update({ sessionId })
-      .eq("id", user.id);
+    await recordUserSession({
+      supabase,
+      userId: user.id,
+      email: user.email,
+      sessionId,
+      authProvider: "google",
+      req,
+    });
 
     const isRemember = Boolean(req.body.rememberMe);
 
@@ -471,7 +488,14 @@ exports.getMe = async (req, res) => {
     let sessionId = user.sessionId;
     if (!sessionId) {
       sessionId = generateSessionId();
-      await supabase.from("users").update({ sessionId }).eq("id", user.id);
+      await recordUserSession({
+        supabase,
+        userId: user.id,
+        email: user.email,
+        sessionId,
+        authProvider: "backfill",
+        req,
+      });
     }
 
     const userData = {
@@ -749,9 +773,14 @@ exports.resetPassword = async (req, res) => {
  */
 exports.logout = async (req, res) => {
   try {
-    // Clear the active session ID so the next login allots a fresh one
+    // Mark session ended in audit log while keeping users.sessionId preserved in DB for tracking
     if (req.userId) {
-      await supabase.from("users").update({ sessionId: null }).eq("id", req.userId);
+      const activeSessionId = req.headers["x-auth-session-id"] || req.headers["x-session-id"] || null;
+      await endUserSession({
+        supabase,
+        userId: req.userId,
+        sessionId: activeSessionId,
+      });
     }
     res.clearCookie("token");
     return sendSuccess(res, 200, null, "Logged out successfully");

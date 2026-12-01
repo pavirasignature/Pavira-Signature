@@ -179,6 +179,7 @@ exports.createOrder = async (req, res) => {
 
     const rawTotal = subtotal + taxPrice + shippingPrice - discountPrice;
     const totalPrice = Math.max(0, Math.round(rawTotal * 100) / 100);
+    const activeSessionId = req.headers["x-auth-session-id"] || req.headers["x-session-id"] || null;
 
     // Create order
     const order = await Order.create({
@@ -195,6 +196,7 @@ exports.createOrder = async (req, res) => {
         paymentStatus: "pending",
         idempotencyKey,
       },
+      tracking: activeSessionId ? { sessionId: String(activeSessionId).slice(0, 128) } : {},
       orderStatus: "pending",
     });
 

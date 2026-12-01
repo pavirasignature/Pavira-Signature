@@ -114,17 +114,6 @@ export default function AccountMenu({ isLoggedIn, userName, userRole, userImage,
                 <span>{userRole === "admin" ? "Admin Panel" : "My Profile"}</span>
               </Link>
 
-              {sessionId && (
-                <Link
-                  href={`/session/${sessionId}`}
-                  onClick={() => setIsOpen(false)}
-                  className="flex items-center gap-3 px-4 py-2 text-xs text-accent hover:bg-muted/50 transition-colors border-y border-border/40 bg-accent/5"
-                >
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
-                  <span className="font-mono truncate">Session: {sessionId.slice(0, 8)}...</span>
-                </Link>
-              )}
-
               {/* Admin also gets access to their own profile dashboard */}
               {userRole === "admin" && (
                 <Link
