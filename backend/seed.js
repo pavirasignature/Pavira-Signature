@@ -1,11 +1,16 @@
 /**
  * Database Seeding Script for Supabase (PostgreSQL)
  * Populates database with sample data
- * Run: node seed.js
+ * Run: node seed.js (development only)
  */
 
 const dotenv = require("dotenv");
 dotenv.config();
+
+if (process.env.NODE_ENV === "production") {
+  console.error("Database seeding is disabled in production.");
+  process.exit(1);
+}
 
 const { supabase } = require("./utils/supabase");
 const Category = require("./models/Category");
@@ -173,30 +178,6 @@ const products = [
 ];
 
 // Sample Users
-const adminUser = {
-  firstName: "Admin",
-  lastName: "User",
-  name: "Admin User",
-  email: "admin@gmail.com",
-  password: "Admin@123",
-  phone: "+91-9999999999",
-  role: "admin",
-  isVerified: true,
-  isActive: true
-};
-
-const paviraAdmin = {
-  firstName: "Pavira",
-  lastName: "Signature",
-  name: "Pavira Signature",
-  email: "care@pavirasignature.in",
-  password: "Admin@123",
-  phone: "+91-9999999999",
-  role: "admin",
-  isVerified: true,
-  isActive: true
-};
-
 const customerUser = {
   firstName: "Adit",
   lastName: "Panchal",
@@ -245,10 +226,8 @@ const seedDatabase = async () => {
     console.log(`✓ Inserted ${savedProducts.length} products`);
 
     // Seed users
-    const admin = await User.create(adminUser);
-    const pavira = await User.create(paviraAdmin);
     const customer = await User.create(customerUser);
-    console.log(`✓ Seeded users. Admin: ${admin.email}, Pavira: ${pavira.email}, Customer: ${customer.email}`);
+    console.log(`✓ Seeded customer: ${customer.email}`);
 
     console.log("\n✨ Supabase Seeding Completed successfully!");
     process.exit(0);
