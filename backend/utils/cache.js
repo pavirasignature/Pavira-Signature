@@ -10,6 +10,17 @@ const Redis = require("ioredis");
 
 const memoryCache = new Map();
 const MAX_MEMORY_ENTRIES = 500;
+// How long an expired entry is kept in memory so it can still be served if the database is unreachable
+const STALE_GRACE_MS = 10 * 60 * 1000;
+// Pending fetches keyed by cache key — collapses concurrent cache misses into a single DB query
+const inflight = new Map();
+
+// Standard TTLs (seconds) so every endpoint uses consistent, predictable expiry windows
+const TTL = {
+  SHORT: 60, // 1 min  – admin dashboards and other quickly-changing aggregates
+  DEFAULT: 300, // 5 mins – product / category reads
+  LONG: 600, // 10 mins – curated collections (featured, trending, best sellers)
+};
 
 const restUrl = (process.env.UPSTASH_REDIS_REST_URL || "").replace(/\/$/, "");
 const restToken = process.env.UPSTASH_REDIS_REST_TOKEN || "";
@@ -89,24 +100,47 @@ async function upstashCommand(commandArray) {
 
 function setMemory(key, data, ttlSeconds) {
   if (memoryCache.size >= MAX_MEMORY_ENTRIES) {
-    const oldestKey = memoryCache.keys().next().value;
-    if (oldestKey) memoryCache.delete(oldestKey);
+    // Prefer evicting an entry that is past its stale window; otherwise drop the oldest
+    let evictKey = memoryCache.keys().next().value;
+    const now = Date.now();
+    for (const [k, entry] of memoryCache) {
+      if (entry.staleUntil <= now) {
+        evictKey = k;
+        break;
+      }
+    }
+    if (evictKey) memoryCache.delete(evictKey);
   }
+  const expiry = Date.now() + ttlSeconds * 1000;
   memoryCache.set(key, {
     data,
-    expiry: Date.now() + ttlSeconds * 1000,
+    expiry,
+    staleUntil: expiry + STALE_GRACE_MS,
   });
 }
 
 function getMemory(key) {
   const cached = memoryCache.get(key);
-  if (cached && cached.expiry > Date.now()) {
+  if (!cached) return null;
+  if (cached.expiry > Date.now()) {
     return cached.data;
   }
-  if (cached) {
+  // Keep expired entries until the stale grace window passes (see getStaleMemory)
+  if (cached.staleUntil <= Date.now()) {
     memoryCache.delete(key);
   }
   return null;
+}
+
+// Expired data is retained briefly so it can be served when a fresh fetch fails
+// Only data inside the stale grace window qualifies, regardless of which driver is active
+function getStaleMemory(key) {
+  const cached = memoryCache.get(key);
+  if (!cached || cached.staleUntil <= Date.now()) {
+    memoryCache.delete(key);
+    return null;
+  }
+  return cached.data;
 }
 
 const getCache = async (key) => {
@@ -218,11 +252,36 @@ const getOrSetCache = async (key, ttlSeconds, fetcher) => {
   if (cached !== null && cached !== undefined) {
     return { data: cached, cacheHit: true };
   }
-  const fresh = await fetcher();
-  if (fresh !== null && fresh !== undefined) {
-    await setCache(key, fresh, ttlSeconds);
+
+  // Another request is already fetching this key — share its result instead of hitting the DB again
+  if (inflight.has(key)) {
+    return { data: await inflight.get(key), cacheHit: true };
   }
-  return { data: fresh, cacheHit: false };
+
+  const pending = (async () => {
+    try {
+      // Defer the call so a synchronously throwing fetcher can't settle this
+      // promise before it has been registered in `inflight`
+      const fresh = await Promise.resolve().then(fetcher);
+      if (fresh !== null && fresh !== undefined) {
+        await setCache(key, fresh, ttlSeconds);
+      }
+      return fresh;
+    } catch (error) {
+      // Fresh fetch failed: serve recently expired data rather than failing the request outright
+      const stale = getStaleMemory(key);
+      if (stale !== null && stale !== undefined) {
+        console.warn(`Fetch failed for "${key}", serving stale data:`, error.message);
+        return stale;
+      }
+      throw error;
+    } finally {
+      inflight.delete(key);
+    }
+  })();
+
+  inflight.set(key, pending);
+  return { data: await pending, cacheHit: false };
 };
 
 const getCacheStatus = () => ({
@@ -277,6 +336,7 @@ const pingCache = async () => {
 };
 
 module.exports = {
+  TTL,
   getCache,
   setCache,
   delCache,

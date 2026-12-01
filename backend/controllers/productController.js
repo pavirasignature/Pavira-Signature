@@ -7,10 +7,49 @@ const { supabase } = require("../utils/supabase");
 const Category = require("../models/Category");
 const { sendError, sendSuccess, sendPaginated } = require("../utils/response");
 
-const { getCache, setCache, clearCache } = require("../utils/cache");
+const { getCache, setCache, clearCache, getOrSetCache, TTL } = require("../utils/cache");
 
 const clearProductsCache = async () => {
   await clearCache("products:*");
+};
+
+/**
+ * All categories indexed by id and slug, served from the shared category cache.
+ * Used by every product endpoint so "populating" a product's category never
+ * costs an extra database round-trip. Invalidated alongside categories:*
+ */
+const getCategoryLookup = async () => {
+  const { data } = await getOrSetCache("categories:map", TTL.DEFAULT, async () => {
+    const { data: categories, error } = await supabase.from("categories").select("*");
+    if (error) throw error;
+    return categories || [];
+  });
+
+  const byId = {};
+  const bySlug = {};
+  (data || []).forEach((cat) => {
+    byId[cat.id] = cat;
+    if (cat.slug) bySlug[String(cat.slug).toLowerCase()] = cat;
+  });
+  return { byId, bySlug };
+};
+
+/**
+ * Replace each product's category id with the full category object.
+ * Degrades gracefully: if categories can't be resolved, products are returned as-is.
+ */
+const populateCategories = async (products) => {
+  if (!products || products.length === 0) return [];
+  try {
+    const { byId } = await getCategoryLookup();
+    return products.map((product) => ({
+      ...product,
+      category: byId[product.category] || product.category,
+    }));
+  } catch (error) {
+    console.warn("Category lookup unavailable, skipping populate:", error.message);
+    return products;
+  }
 };
 
 /**
@@ -71,12 +110,9 @@ exports.getProducts = async (req, res) => {
       if (isUUID) {
         query = query.eq("category", category);
       } else {
-        // Resolve slug to category ID
-        const { data: matchedCat } = await supabase
-          .from("categories")
-          .select("id")
-          .ilike("slug", category.toLowerCase())
-          .maybeSingle();
+        // Resolve slug to category ID from the shared category cache
+        const { bySlug } = await getCategoryLookup();
+        const matchedCat = bySlug[category.toLowerCase()];
 
         if (matchedCat) {
           query = query.eq("category", matchedCat.id);
@@ -140,29 +176,7 @@ exports.getProducts = async (req, res) => {
       return sendError(res, 500, "Error fetching products", error.message);
     }
 
-    // Fetch categories for populated data
-    let productsWithCategory = products || [];
-    if (productsWithCategory.length > 0) {
-      const categoryIds = [
-        ...new Set(productsWithCategory.map((p) => p.category).filter(Boolean)),
-      ];
-      if (categoryIds.length > 0) {
-        const { data: categories } = await supabase
-          .from("categories")
-          .select("*")
-          .in("id", categoryIds);
-
-        const categoryMap = {};
-        (categories || []).forEach((cat) => {
-          categoryMap[cat.id] = cat;
-        });
-
-        productsWithCategory = productsWithCategory.map((product) => ({
-          ...product,
-          category: categoryMap[product.category] || product.category,
-        }));
-      }
-    }
+    const productsWithCategory = await populateCategories(products);
 
     const pagination = {
       current: pageNum,
@@ -172,7 +186,7 @@ exports.getProducts = async (req, res) => {
     };
 
     const responseData = { data: productsWithCategory, pagination };
-    await setCache(cacheKey, responseData, 300); // Cache for 5 mins
+    await setCache(cacheKey, responseData, TTL.DEFAULT); // 5 mins
 
     return sendPaginated(
       res,
@@ -223,19 +237,10 @@ exports.getProduct = async (req, res) => {
 
     let product = products[0];
 
-    // Populate category
-    if (product.category) {
-      const { data: category } = await supabase
-        .from("categories")
-        .select("*")
-        .eq("id", product.category)
-        .single();
-      if (category) {
-        product.category = category;
-      }
-    }
+    // Populate category from the shared category cache
+    [product] = await populateCategories([product]);
 
-    await setCache(cacheKey, product, 300);
+    await setCache(cacheKey, product, TTL.DEFAULT);
 
     return sendSuccess(res, 200, product, "Product fetched successfully");
   } catch (error) {
@@ -288,31 +293,9 @@ exports.getFeaturedProducts = async (req, res) => {
       );
     }
 
-    // Populate categories
-    let productsWithCategory = products || [];
-    if (productsWithCategory.length > 0) {
-      const categoryIds = [
-        ...new Set(productsWithCategory.map((p) => p.category).filter(Boolean)),
-      ];
-      if (categoryIds.length > 0) {
-        const { data: categories } = await supabase
-          .from("categories")
-          .select("*")
-          .in("id", categoryIds);
+    const productsWithCategory = await populateCategories(products);
 
-        const categoryMap = {};
-        (categories || []).forEach((cat) => {
-          categoryMap[cat.id] = cat;
-        });
-
-        productsWithCategory = productsWithCategory.map((product) => ({
-          ...product,
-          category: categoryMap[product.category] || product.category,
-        }));
-      }
-    }
-
-    await setCache(cacheKey, productsWithCategory, 600); // 10 mins
+    await setCache(cacheKey, productsWithCategory, TTL.LONG); // 10 mins
 
     return sendSuccess(
       res,
@@ -375,31 +358,9 @@ exports.getTrendingProducts = async (req, res) => {
       );
     }
 
-    // Populate categories
-    let productsWithCategory = products || [];
-    if (productsWithCategory.length > 0) {
-      const categoryIds = [
-        ...new Set(productsWithCategory.map((p) => p.category).filter(Boolean)),
-      ];
-      if (categoryIds.length > 0) {
-        const { data: categories } = await supabase
-          .from("categories")
-          .select("*")
-          .in("id", categoryIds);
+    const productsWithCategory = await populateCategories(products);
 
-        const categoryMap = {};
-        (categories || []).forEach((cat) => {
-          categoryMap[cat.id] = cat;
-        });
-
-        productsWithCategory = productsWithCategory.map((product) => ({
-          ...product,
-          category: categoryMap[product.category] || product.category,
-        }));
-      }
-    }
-
-    await setCache(cacheKey, productsWithCategory, 600); // 10 mins
+    await setCache(cacheKey, productsWithCategory, TTL.LONG); // 10 mins
 
     return sendSuccess(
       res,
@@ -462,31 +423,9 @@ exports.getBestSellers = async (req, res) => {
       );
     }
 
-    // Populate categories
-    let productsWithCategory = products || [];
-    if (productsWithCategory.length > 0) {
-      const categoryIds = [
-        ...new Set(productsWithCategory.map((p) => p.category).filter(Boolean)),
-      ];
-      if (categoryIds.length > 0) {
-        const { data: categories } = await supabase
-          .from("categories")
-          .select("*")
-          .in("id", categoryIds);
+    const productsWithCategory = await populateCategories(products);
 
-        const categoryMap = {};
-        (categories || []).forEach((cat) => {
-          categoryMap[cat.id] = cat;
-        });
-
-        productsWithCategory = productsWithCategory.map((product) => ({
-          ...product,
-          category: categoryMap[product.category] || product.category,
-        }));
-      }
-    }
-
-    await setCache(cacheKey, productsWithCategory, 600); // 10 mins
+    await setCache(cacheKey, productsWithCategory, TTL.LONG); // 10 mins
 
     return sendSuccess(
       res,
@@ -511,31 +450,44 @@ exports.getBestSellers = async (req, res) => {
  */
 exports.getProductsByCategory = async (req, res) => {
   try {
+    res.setHeader(
+      "Cache-Control",
+      "public, max-age=60, s-maxage=60, stale-while-revalidate=300"
+    );
+
     const { categorySlug } = req.params;
     const { page = 1, limit = 12 } = req.query;
-
-    // Find category by slug
-    const { data: categories } = await supabase
-      .from("categories")
-      .select("*")
-      .eq("slug", categorySlug.toLowerCase());
-
-    if (!categories || categories.length === 0) {
-      return sendError(res, 404, "Category not found");
-    }
-
-    const categoryId = categories[0].id;
 
     // Pagination
     const pageNum = Math.max(1, Number(page));
     const limitNum = Math.min(50, Math.max(1, Number(limit)));
     const offset = (pageNum - 1) * limitNum;
 
+    const cacheKey = `products:category:${categorySlug.toLowerCase()}:${pageNum}:${limitNum}`;
+    const cached = await getCache(cacheKey);
+    if (cached) {
+      return sendPaginated(
+        res,
+        200,
+        cached.data,
+        cached.pagination,
+        "Products fetched successfully (cached)"
+      );
+    }
+
+    // Find category by slug from the shared category cache
+    const { bySlug } = await getCategoryLookup();
+    const category = bySlug[categorySlug.toLowerCase()];
+
+    if (!category) {
+      return sendError(res, 404, "Category not found");
+    }
+
     // Get products for this category
     let query = supabase
       .from("products")
       .select("*", { count: "exact" })
-      .eq("category", categoryId)
+      .eq("category", category.id)
       .eq("isActive", true)
       .order("created_at", { ascending: false })
       .range(offset, offset + limitNum - 1);
@@ -562,8 +514,10 @@ exports.getProductsByCategory = async (req, res) => {
     // Add category data to products
     const productsWithCategory = (products || []).map((product) => ({
       ...product,
-      category: categories[0],
+      category,
     }));
+
+    await setCache(cacheKey, { data: productsWithCategory, pagination }, TTL.DEFAULT);
 
     return sendPaginated(
       res,
@@ -584,8 +538,19 @@ exports.getProductsByCategory = async (req, res) => {
  */
 exports.getRelatedProducts = async (req, res) => {
   try {
+    res.setHeader(
+      "Cache-Control",
+      "public, max-age=60, s-maxage=60, stale-while-revalidate=300"
+    );
+
     const { id } = req.params;
     const limit = Number(req.query.limit) || 4;
+    const cacheKey = `products:related:${String(id).toLowerCase()}:${limit}`;
+
+    const cached = await getCache(cacheKey);
+    if (cached) {
+      return sendSuccess(res, 200, cached, "Related products fetched successfully (cached)");
+    }
 
     // Get the product to find its category
     let query = supabase.from("products").select("*").eq("id", id);
@@ -618,6 +583,8 @@ exports.getRelatedProducts = async (req, res) => {
         error.message
       );
     }
+
+    await setCache(cacheKey, relatedProducts || [], TTL.DEFAULT);
 
     return sendSuccess(
       res,
@@ -663,7 +630,7 @@ exports.createProduct = async (req, res) => {
       return sendError(res, 500, "Error creating product", error.message);
     }
 
-    clearProductsCache();
+    await clearProductsCache();
     return sendSuccess(res, 201, product, "Product created successfully");
   } catch (error) {
     console.error("Create product error:", error);
@@ -736,7 +703,7 @@ exports.updateProduct = async (req, res) => {
       return sendError(res, 500, "Error updating product", error.message);
     }
 
-    clearProductsCache();
+    await clearProductsCache();
     return sendSuccess(res, 200, product, "Product updated successfully");
   } catch (error) {
     console.error("Update product error:", error);
@@ -785,7 +752,7 @@ exports.deleteProduct = async (req, res) => {
       return sendError(res, 500, "Error deleting product", error.message);
     }
 
-    clearProductsCache();
+    await clearProductsCache();
     return sendSuccess(res, 200, null, "Product deleted successfully");
   } catch (error) {
     console.error("Delete product error:", error);
