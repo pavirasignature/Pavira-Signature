@@ -121,7 +121,8 @@ export const orderAPI = {
   updateStatus: (id: string, data: any) =>
     api.put(`/orders/${id}/status`, data),
   cancel: (id: string, data: any) => api.put(`/orders/${id}/cancel`, data),
-  generateInvoice: (id: string) => api.get(`/orders/${id}/invoice`),
+  generateInvoice: (id: string) =>
+    api.get(`/orders/${id}/invoice`, { responseType: "blob" }),
 };
 
 // ===== Payment Endpoints =====

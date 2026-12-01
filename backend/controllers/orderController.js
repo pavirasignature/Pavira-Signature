@@ -11,9 +11,14 @@ const { sendError, sendSuccess, sendPaginated } = require("../utils/response");
 const {
   sendShippingUpdateEmail,
 } = require("../utils/email");
-const { generateInvoice } = require("../utils/invoice");
+const { generateInvoiceBuffer } = require("../utils/invoice");
 const { supabase } = require("../utils/supabase");
 const { emailQueue } = require("../utils/queue");
+const { clearCache } = require("../utils/cache");
+
+const ALLOWED_PAYMENT_METHODS = new Set(["razorpay", "stripe", "cod"]);
+const FREE_SHIPPING_THRESHOLD = 999;
+const FLAT_SHIPPING_FEE = 99;
 
 /**
  * Create Order
@@ -28,8 +33,20 @@ exports.createOrder = async (req, res) => {
       return sendError(res, 400, "Cart items are required and must be an array");
     }
 
-    if (!shippingAddress) {
+    if (!shippingAddress || typeof shippingAddress !== "object") {
       return sendError(res, 400, "Shipping address is required");
+    }
+
+    const requiredAddrFields = ["fullName", "phone", "addressLine1", "city", "state", "postalCode"];
+    for (const field of requiredAddrFields) {
+      if (!shippingAddress[field] || !String(shippingAddress[field]).trim()) {
+        return sendError(res, 400, `Shipping address field '${field}' is required`);
+      }
+    }
+
+    const normalizedPaymentMethod = String(paymentMethod || "cod").toLowerCase().trim();
+    if (!ALLOWED_PAYMENT_METHODS.has(normalizedPaymentMethod)) {
+      return sendError(res, 400, "Invalid payment method");
     }
 
     if (idempotencyKey) {
@@ -45,24 +62,28 @@ exports.createOrder = async (req, res) => {
       }
     }
 
-    // First, validate item formats and quantities before any DB queries
+    // Aggregate quantities by product ID to prevent split-line quantity/stock bypasses
+    const aggregatedQuantities = new Map();
     for (const item of items) {
       if (!item || !item.product) {
         return sendError(res, 400, "All items must specify a valid product ID");
       }
 
+      const pid = String(item.product).trim();
       const qty = parseInt(item.quantity, 10);
       if (isNaN(qty) || !Number.isInteger(Number(item.quantity)) || qty <= 0) {
         return sendError(
           res,
           400,
-          `Invalid quantity for item ${item.product}. Quantity must be a positive integer.`
+          `Invalid quantity for item ${pid}. Quantity must be a positive integer.`
         );
       }
 
-      if (qty > 100) {
+      const combinedQty = (aggregatedQuantities.get(pid) || 0) + qty;
+      if (combinedQty > 100) {
         return sendError(res, 400, "Quantity exceeds maximum limit of 100 units per item");
       }
+      aggregatedQuantities.set(pid, combinedQty);
     }
 
     // Calculate subtotal and validate stock
@@ -70,7 +91,7 @@ exports.createOrder = async (req, res) => {
     const orderItems = [];
     
     // Bulk fetch all products to eliminate N+1 queries
-    const productIds = items.map(item => item.product).filter(Boolean);
+    const productIds = Array.from(aggregatedQuantities.keys());
 
     const { data: products, error: productError } = await supabase
       .from("products")
@@ -87,20 +108,15 @@ exports.createOrder = async (req, res) => {
       productMap[p.id] = p;
     }
 
-    for (const item of items) {
-      const product = productMap[item.product];
+    for (const [productId, qty] of aggregatedQuantities.entries()) {
+      const product = productMap[productId];
 
       if (!product) {
-        return sendError(res, 404, `Product not found: ${item.product}`);
+        return sendError(res, 404, `Product not found: ${productId}`);
       }
 
-      const qty = parseInt(item.quantity, 10);
-      if (isNaN(qty) || !Number.isInteger(Number(item.quantity)) || qty <= 0) {
-        return sendError(res, 400, `Invalid quantity for product ${product.name || item.product}. Quantity must be a positive integer.`);
-      }
-
-      if (qty > 100) {
-        return sendError(res, 400, `Quantity for ${product.name} exceeds maximum limit of 100 units.`);
+      if (product.isActive === false) {
+        return sendError(res, 400, `Product ${product.name} is no longer available`);
       }
 
       if (product.stock === 0) {
@@ -120,67 +136,45 @@ exports.createOrder = async (req, res) => {
         image: product.images?.[0]?.url || product.image || "/placeholder.jpg",
         quantity: qty,
         price: Number(product.price),
-        discount: item.discount || 0,
+        discount: 0,
       });
     }
 
-    // Calculate taxes and fees
+    // Calculate taxes and shipping consistently with frontend checkout rules
     const taxPrice = 0; // GST removed
-
-    // Dynamic Shipping Rate calculation using Shiprocket/Delhivery pincodes
-    const { calculateShippingRates } = require("../utils/shipping");
-    const shippingInfo = await calculateShippingRates(
-      shippingAddress.postalCode,
-    );
-    const shippingPrice = shippingInfo.shippingPrice;
+    const shippingPrice = subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : FLAT_SHIPPING_FEE;
 
     let discountPrice = 0;
 
-    // Apply coupon if provided
-    if (couponCode) {
+    // Validate & apply coupon if provided
+    if (couponCode && String(couponCode).trim() !== "") {
+      const cleanCode = String(couponCode).toUpperCase().trim();
       const { data: coupon } = await supabase
         .from("coupons")
         .select("*")
-        .eq("code", couponCode)
-        .single();
+        .eq("code", cleanCode)
+        .maybeSingle();
 
-      if (coupon) {
-        // Validation for coupon abuse
-        if (!coupon.isActive) {
-          return sendError(res, 400, "Coupon is no longer active");
-        }
-        if (coupon.expiryDate && new Date(coupon.expiryDate) < new Date()) {
-          return sendError(res, 400, "Coupon has expired");
-        }
-        if (coupon.usageLimit && coupon.usageCount >= coupon.usageLimit) {
-          return sendError(res, 400, "Coupon usage limit reached");
-        }
-        
-        const usedBy = coupon.usedBy || [];
-        if (usedBy.includes(req.userId)) {
-          return sendError(res, 400, "You have already used this coupon");
-        }
-
-        // Simplified coupon logic for Supabase
-        if (coupon.discountType === "percentage") {
-          discountPrice = (subtotal * coupon.discountAmount) / 100;
-        } else {
-          discountPrice = coupon.discountAmount;
-        }
-
-        if (coupon.maxDiscount) {
-          discountPrice = Math.min(discountPrice, coupon.maxDiscount);
-        }
-
-        // Update coupon usage
-        await supabase
-          .from("coupons")
-          .update({ 
-            usageCount: (coupon.usageCount || 0) + 1,
-            usedBy: [...usedBy, req.userId]
-          })
-          .eq("id", coupon.id);
+      if (!coupon) {
+        return sendError(res, 400, "Invalid coupon code");
       }
+
+      const couponCheck = Coupon.validateAndCalculate(coupon, subtotal, req.userId);
+      if (!couponCheck.valid) {
+        return sendError(res, 400, couponCheck.message);
+      }
+
+      discountPrice = couponCheck.discount;
+      const usedBy = Array.isArray(coupon.usedBy) ? coupon.usedBy : [];
+
+      // Update coupon usage
+      await supabase
+        .from("coupons")
+        .update({ 
+          usageCount: (coupon.usageCount || 0) + 1,
+          usedBy: [...usedBy, req.userId]
+        })
+        .eq("id", coupon.id);
     }
 
     const rawTotal = subtotal + taxPrice + shippingPrice - discountPrice;
@@ -191,7 +185,7 @@ exports.createOrder = async (req, res) => {
       user: req.userId,
       items: orderItems,
       shippingAddress,
-      paymentMethod,
+      paymentMethod: normalizedPaymentMethod,
       itemsPrice: Math.round(subtotal * 100) / 100,
       shippingPrice: Math.round(shippingPrice * 100) / 100,
       taxPrice: Math.round(taxPrice * 100) / 100,
@@ -231,6 +225,7 @@ exports.createOrder = async (req, res) => {
         console.error("Stock update error:", stockErr);
       }
     }
+    await clearCache("products:*");
 
     // Queue confirmation email instead of sending inline
     try {
@@ -283,7 +278,7 @@ exports.getOrders = async (req, res) => {
       .select(`
         *,
         user:users(firstName, lastName, name, email, phone)
-      `)
+      `, { count: "exact" })
       .order("created_at", { ascending: false });
 
     // Apply user filter if not admin
@@ -496,21 +491,25 @@ exports.generateOrderInvoice = async (req, res) => {
       const { data: userData } = await supabase
         .from("users")
         .select("*")
-        .eq("id", order.user)
+        .eq("id", orderUserId)
         .single();
 
-      const invoicePath = await generateInvoice(order, userData);
+      const pdfBuffer = await generateInvoiceBuffer(order, userData);
+      const safeOrderNumber = String(order.orderNumber || order.id || order._id || "order").replace(/[^a-zA-Z0-9_-]/g, "");
+      const invoiceNumber = `INV-${safeOrderNumber}`;
 
-      // Update order with invoice info
+      // Update order with invoice metadata (without relying on local server filesystem)
       await Order.findByIdAndUpdate(id, {
         gstInvoice: {
-          invoiceNumber: `INV${order.orderNumber}`,
-          invoiceUrl: invoicePath,
+          invoiceNumber,
           generatedAt: new Date().toISOString(),
         },
       });
 
-      res.download(invoicePath);
+      res.setHeader("Content-Type", "application/pdf");
+      res.setHeader("Content-Disposition", `attachment; filename="${invoiceNumber}.pdf"`);
+      res.setHeader("Cache-Control", "no-store");
+      return res.status(200).send(pdfBuffer);
     } catch (invoiceError) {
       throw invoiceError;
     }
@@ -540,12 +539,12 @@ exports.cancelOrder = async (req, res) => {
     }
 
     if (
-      ["shipped", "out_for_delivery", "delivered"].includes(order.orderStatus)
+      ["shipped", "out_for_delivery", "delivered", "cancelled", "refunded"].includes(order.orderStatus)
     ) {
       return sendError(
         res,
         400,
-        "Cannot cancel order that is already shipped or delivered",
+        `Cannot cancel order with current status '${order.orderStatus}'`,
       );
     }
 
@@ -564,6 +563,7 @@ exports.cancelOrder = async (req, res) => {
           .eq("id", item.product);
       }
     }
+    await clearCache("products:*");
 
     const tracking = order.tracking || {};
     const statusHistory = tracking.statusHistory || [];
@@ -679,13 +679,20 @@ exports.addToCart = async (req, res, next) => {
     );
 
     const totalQuantity = existingItem
-      ? existingItem.quantity + quantity
-      : quantity;
+      ? Number(existingItem.quantity || 0) + parsedQty
+      : parsedQty;
+
+    if (totalQuantity > 100) {
+      return res.status(400).json({
+        success: false,
+        message: "Cart item quantity cannot exceed 100 units",
+      });
+    }
 
     if (product.stock === 0) {
       return res.status(400).json({
         success: false,
-        message: "please check our website after few time till then pls stay connect to us",
+        message: `${product.name || "Product"} is currently out of stock`,
       });
     }
 
@@ -697,11 +704,11 @@ exports.addToCart = async (req, res, next) => {
     }
 
     if (existingItem) {
-      existingItem.quantity += quantity;
+      existingItem.quantity = totalQuantity;
     } else {
       user.cart.push({
         product: productId,
-        quantity,
+        quantity: parsedQty,
         price: product.price,
       });
     }
@@ -715,11 +722,7 @@ exports.addToCart = async (req, res, next) => {
     });
   } catch (error) {
     console.error("Add to cart error:", error);
-    res.status(500).json({
-      success: false,
-      message: "Error adding item to cart",
-      error: error.message,
-    });
+    return sendError(res, 500, "Error adding item to cart", error.message);
   }
 };
 
@@ -812,18 +815,18 @@ exports.updateCartItem = async (req, res, next) => {
     if (product.stock === 0) {
       return res.status(400).json({
         success: false,
-        message: "please check our website after few time till then pls stay connect to us",
+        message: `${product.name || "Product"} is currently out of stock`,
       });
     }
 
-    if (product.stock < quantity) {
+    if (product.stock < parsedQty) {
       return res.status(400).json({
         success: false,
-        message: `Insufficient stock. Available: ${product.stock}, Requested: ${quantity}`,
+        message: `Insufficient stock. Available: ${product.stock}, Requested: ${parsedQty}`,
       });
     }
 
-    cartItem.quantity = quantity;
+    cartItem.quantity = parsedQty;
     await user.save();
 
     res.status(200).json({
@@ -833,11 +836,7 @@ exports.updateCartItem = async (req, res, next) => {
     });
   } catch (error) {
     console.error("Update cart item error:", error);
-    res.status(500).json({
-      success: false,
-      message: "Error updating cart item",
-      error: error.message,
-    });
+    return sendError(res, 500, "Error updating cart item", error.message);
   }
 };
 

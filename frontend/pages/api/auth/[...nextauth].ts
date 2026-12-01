@@ -131,6 +131,9 @@ function buildNextAuthOptions(): NextAuthOptions {
                     .single();
                   dbUser = updatedUser || existingUser;
                 } else {
+                  const bcrypt = require("bcryptjs");
+                  const randomSecret = crypto.randomBytes(32).toString("hex");
+                  const hashedRandomPassword = await bcrypt.hash(randomSecret, 10);
                   const userPayload = {
                     firstName: googleProfile.given_name || "User",
                     lastName: googleProfile.family_name || "",
@@ -140,7 +143,7 @@ function buildNextAuthOptions(): NextAuthOptions {
                         googleProfile.family_name || ""
                       }`.trim(),
                     email: normalizedEmail,
-                    password: `google_oauth_${googleId}_${Date.now()}`,
+                    password: hashedRandomPassword,
                     googleId,
                     role: "customer",
                     isBlocked: false,

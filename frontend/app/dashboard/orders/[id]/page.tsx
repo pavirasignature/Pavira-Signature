@@ -132,19 +132,23 @@ export default function OrderDetailsPage() {
     return status.replace(/_/g, " ").toUpperCase();
   };
 
-  const handleDownloadInvoice = () => {
-    const envUrl = process.env.NEXT_PUBLIC_API_URL;
-    const isBrowser = typeof window !== "undefined";
-    const isLocalhost = isBrowser && (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
-    const API_URL = (envUrl && (!isBrowser || !envUrl.includes("localhost") || isLocalhost))
-      ? envUrl
-      : (process.env.NODE_ENV === "production" ? "/api" : "http://localhost:5000/api");
-    const token = typeof window !== "undefined" ? getStoredAuth().token : null;
-    window.open(
-      `${API_URL}/orders/${orderId}/invoice?token=${token}`,
-      "_blank",
-    );
-    toast.success("Preparing invoice download...");
+  const handleDownloadInvoice = async () => {
+    const toastId = toast.loading("Generating invoice PDF...");
+    try {
+      const blob = await orderService.downloadInvoice(orderId);
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `INV-${order?.orderNumber || orderId}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+      toast.success("Invoice downloaded", { id: toastId });
+    } catch (error: any) {
+      console.error("Download invoice failed:", error);
+      toast.error("Failed to download invoice", { id: toastId });
+    }
   };
 
   if (loading) {

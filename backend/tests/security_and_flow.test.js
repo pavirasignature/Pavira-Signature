@@ -53,6 +53,57 @@ async function runTests() {
   assert(uuidV4Regex.test(sid2), "Subsequent Session ID matches standard UUID v4 format");
   assert(sid1 !== sid2, "Each generated session ID is strictly unique (no collisions)");
 
+  // --- TEST 1C: Coupon Validation & Discount Calculation ---
+  console.log("\n--- TEST GROUP 1C: Coupon Validation & Invoice Generation ---");
+  const Coupon = require("../models/Coupon");
+  const pctRes = Coupon.validateAndCalculate(
+    { code: "LUX20", isActive: true, discountType: "percentage", discountAmount: 20, maxDiscount: 500, minPurchase: 1000 },
+    3000,
+    "user-1"
+  );
+  assert(pctRes.valid && pctRes.discount === 500, "Percentage coupon caps discount at maxDiscount (₹500)");
+
+  const minFailRes = Coupon.validateAndCalculate(
+    { code: "LUX20", isActive: true, discountType: "percentage", discountAmount: 20, minPurchase: 2000 },
+    1500,
+    "user-1"
+  );
+  assert(!minFailRes.valid, "Coupon rejects order below minPurchase requirement");
+
+  const dupUserRes = Coupon.validateAndCalculate(
+    { code: "ONCE", isActive: true, discountType: "fixed", discountAmount: 200, usedBy: ["user-1"] },
+    1500,
+    "user-1"
+  );
+  assert(!dupUserRes.valid, "Coupon rejects user who has already redeemed it");
+
+  const { generateInvoiceBuffer } = require("../utils/invoice");
+  const pdfBuf = await generateInvoiceBuffer(
+    {
+      _id: "ord-test-1",
+      orderNumber: "ORD-TEST-001",
+      paymentMethod: "razorpay",
+      orderStatus: "confirmed",
+      itemsPrice: 1200,
+      taxPrice: 0,
+      shippingPrice: 0,
+      discountPrice: 100,
+      totalPrice: 1100,
+      shippingAddress: {
+        fullName: "Test Collector",
+        phone: "9999999999",
+        addressLine1: "42 Studio Lane",
+        city: "Ahmedabad",
+        state: "Gujarat",
+        postalCode: "380001",
+        country: "India",
+      },
+      items: [{ name: "Aura Wall Clock", quantity: 1, price: 1200 }],
+    },
+    { email: "collector@example.com" }
+  );
+  assert(Buffer.isBuffer(pdfBuf) && pdfBuf.slice(0, 5).toString("utf8") === "%PDF-", "In-memory invoice PDF buffer generated cleanly");
+
   // --- TEST 2: Secrets in Code Static Audit ---
   console.log("\n--- TEST GROUP 2: Secrets in Source Code Audit ---");
   const fs = require("fs");
@@ -158,6 +209,36 @@ async function runTests() {
       })
     });
     assert(zeroQtyRes.status === 400, "Zero quantity in cart is rejected with HTTP 400", `Got ${zeroQtyRes.status}`);
+
+    // 3.4: Split-line duplicate product quantity aggregation (>100 total units blocked)
+    const splitLineRes = await fetch(`${baseUrl}/api/orders`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${customerToken}`
+      },
+      body: JSON.stringify({
+        items: [
+          { product: "some-product-id", quantity: 60 },
+          { product: "some-product-id", quantity: 60 }
+        ],
+        shippingAddress: {
+          fullName: "Test",
+          phone: "9999999999",
+          addressLine1: "123 Street",
+          city: "Mumbai",
+          state: "Maharashtra",
+          postalCode: "400001"
+        }
+      })
+    });
+    assert(splitLineRes.status === 400, "Split-line product quantity bypass (>100 total) is rejected with HTTP 400", `Got ${splitLineRes.status}`);
+
+    // 3.5: Trending & Bestsellers product endpoints do not crash with 500 ReferenceError
+    const trendingRes = await fetch(`${baseUrl}/api/products/trending`);
+    const bestsellersRes = await fetch(`${baseUrl}/api/products/bestsellers`);
+    assert(trendingRes.status === 200, "GET /api/products/trending returns HTTP 200", `Got ${trendingRes.status}`);
+    assert(bestsellersRes.status === 200, "GET /api/products/bestsellers returns HTTP 200", `Got ${bestsellersRes.status}`);
 
     // --- TEST 4: Access Control & Admin Protection ---
     console.log("\n--- TEST GROUP 4: Access Control & Admin Protection ---");

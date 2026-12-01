@@ -156,6 +156,12 @@ export const orderService = {
     const response = await api.delete(`/orders/${id}`);
     return response.data;
   },
+  downloadInvoice: async (id: string): Promise<Blob> => {
+    const response = await api.get(`/orders/${id}/invoice`, {
+      responseType: "blob",
+    });
+    return response.data;
+  },
 };
 
 // User Services

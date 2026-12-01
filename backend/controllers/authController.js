@@ -37,8 +37,8 @@ exports.register = async (req, res) => {
       return sendError(res, 400, "Passwords do not match");
     }
 
-    if (password.length < 6) {
-      return sendError(res, 400, "Password must be at least 6 characters");
+    if (password.length < 8) {
+      return sendError(res, 400, "Password must be at least 8 characters");
     }
 
     // Check if user already exists
@@ -361,7 +361,8 @@ exports.googleLogin = async (req, res) => {
 
         user = updatedUser;
       } else {
-        // Create new user
+        // Create new user with unguessable hashed random password
+        const randomPasswordHash = await bcrypt.hash(crypto.randomBytes(32).toString("hex"), 10);
         const { data: newUser, error } = await supabase
           .from("users")
           .insert([{
@@ -369,7 +370,7 @@ exports.googleLogin = async (req, res) => {
             lastName: lastName || "",
             name: `${firstName || "User"} ${lastName || ""}`.trim(),
             email: normalizedEmail,
-            password: `google_oauth_${googleId}_${Date.now()}`,
+            password: randomPasswordHash,
             googleId,
             role: "customer",
             isBlocked: false,
@@ -507,11 +508,26 @@ exports.updateProfile = async (req, res) => {
     }
 
     const updateData = {};
-    if (firstName) updateData.firstName = firstName;
-    if (lastName) updateData.lastName = lastName;
-    if (req.body.name) updateData.name = req.body.name;
-    if (phone) updateData.phone = phone;
-    if (email) updateData.email = email;
+    if (firstName !== undefined) updateData.firstName = String(firstName).trim();
+    if (lastName !== undefined) updateData.lastName = String(lastName).trim();
+    if (req.body.name !== undefined) updateData.name = String(req.body.name).trim();
+    if (phone !== undefined) updateData.phone = String(phone).trim();
+    if (email !== undefined) {
+      const normalizedEmail = String(email).toLowerCase().trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+        return sendError(res, 400, "Please provide a valid email address");
+      }
+      const { data: conflict } = await supabase
+        .from("users")
+        .select("id")
+        .eq("email", normalizedEmail)
+        .neq("id", userId)
+        .maybeSingle();
+      if (conflict) {
+        return sendError(res, 409, "Email address is already in use by another account");
+      }
+      updateData.email = normalizedEmail;
+    }
 
     const { data: user, error } = await supabase
       .from("users")
@@ -564,8 +580,8 @@ exports.updatePassword = async (req, res) => {
       return sendError(res, 400, "New passwords do not match");
     }
 
-    if (newPassword.length < 6) {
-      return sendError(res, 400, "Password must be at least 6 characters");
+    if (newPassword.length < 8) {
+      return sendError(res, 400, "Password must be at least 8 characters");
     }
 
     // Get user
@@ -678,8 +694,8 @@ exports.resetPassword = async (req, res) => {
       return sendError(res, 400, "Passwords do not match");
     }
 
-    if (password.length < 6) {
-      return sendError(res, 400, "Password must be at least 6 characters");
+    if (password.length < 8) {
+      return sendError(res, 400, "Password must be at least 8 characters");
     }
 
     // Hash the token to compare with database

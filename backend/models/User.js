@@ -3,6 +3,8 @@ const bcrypt = require("bcryptjs");
 const crypto = require("crypto");
 const { generateSessionId } = require("../utils/session");
 
+const BCRYPT_HASH_REGEX = /^\$2[aby]\$\d{2}\$/;
+
 class User {
   constructor(data) {
     if (!data) return;
@@ -40,7 +42,7 @@ class User {
   }
 
   static async create(payload) {
-    if (payload.password && !payload.password.startsWith("$2a$")) {
+    if (payload.password && !BCRYPT_HASH_REGEX.test(payload.password)) {
       const salt = await bcrypt.genSalt(10);
       payload.password = await bcrypt.hash(payload.password, salt);
     }
@@ -95,7 +97,7 @@ class User {
 
   async save() {
     // Encrypt password if updated and not hashed
-    if (this.password && !this.password.startsWith("$2a$")) {
+    if (this.password && !BCRYPT_HASH_REGEX.test(this.password)) {
       const salt = await bcrypt.genSalt(10);
       this.password = await bcrypt.hash(this.password, salt);
     }

@@ -331,14 +331,15 @@ exports.getTrendingProducts = async (req, res) => {
     );
 
     const limit = Number(req.query.limit) || 8;
-    const now = Date.now();
+    const cacheKey = `products:trending:${limit}`;
 
-    if (trendingCache[limit] && trendingCache[limit].expiry > now) {
+    const cachedData = await getCache(cacheKey);
+    if (cachedData) {
       return sendSuccess(
         res,
         200,
-        trendingCache[limit].data,
-        "Trending products fetched successfully"
+        cachedData,
+        "Trending products fetched successfully (cached)"
       );
     }
 
@@ -386,10 +387,7 @@ exports.getTrendingProducts = async (req, res) => {
       }
     }
 
-    trendingCache[limit] = {
-      data: productsWithCategory,
-      expiry: now + 60000 // 60 seconds
-    };
+    await setCache(cacheKey, productsWithCategory, 600); // 10 mins
 
     return sendSuccess(
       res,
@@ -420,14 +418,15 @@ exports.getBestSellers = async (req, res) => {
     );
 
     const limit = Number(req.query.limit) || 8;
-    const now = Date.now();
+    const cacheKey = `products:bestsellers:${limit}`;
 
-    if (bestSellersCache[limit] && bestSellersCache[limit].expiry > now) {
+    const cachedData = await getCache(cacheKey);
+    if (cachedData) {
       return sendSuccess(
         res,
         200,
-        bestSellersCache[limit].data,
-        "Best sellers fetched successfully"
+        cachedData,
+        "Best sellers fetched successfully (cached)"
       );
     }
 
@@ -475,10 +474,7 @@ exports.getBestSellers = async (req, res) => {
       }
     }
 
-    bestSellersCache[limit] = {
-      data: productsWithCategory,
-      expiry: now + 60000 // 60 seconds
-    };
+    await setCache(cacheKey, productsWithCategory, 600); // 10 mins
 
     return sendSuccess(
       res,

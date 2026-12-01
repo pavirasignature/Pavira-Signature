@@ -38,7 +38,32 @@ exports.getCoupon = async (req, res, next) => {
 // @access  Private/Admin
 exports.createCoupon = async (req, res, next) => {
   try {
-    const coupon = await Coupon.create(req.body);
+    const {
+      code,
+      discountType,
+      discountAmount,
+      discountValue,
+      minPurchase,
+      maxDiscount,
+      expiryDate,
+      usageLimit,
+      isActive,
+    } = req.body;
+
+    if (!code || typeof code !== "string") {
+      return sendError(res, 400, "Coupon code is required");
+    }
+
+    const coupon = await Coupon.create({
+      code,
+      discountType,
+      discountAmount: discountAmount ?? discountValue ?? 0,
+      minPurchase,
+      maxDiscount,
+      expiryDate,
+      usageLimit,
+      isActive,
+    });
 
     return sendSuccess(res, 201, { coupon }, 'Coupon created successfully');
   } catch (error) {
@@ -58,7 +83,25 @@ exports.updateCoupon = async (req, res, next) => {
       return sendError(res, 404, 'Coupon not found');
     }
 
-    coupon = await Coupon.findByIdAndUpdate(req.params.id, req.body);
+    const allowedFields = [
+      "code",
+      "discountType",
+      "discountAmount",
+      "minPurchase",
+      "maxDiscount",
+      "expiryDate",
+      "usageLimit",
+      "isActive",
+    ];
+    const sanitizedUpdate = {};
+    for (const key of allowedFields) {
+      if (req.body[key] !== undefined) {
+        sanitizedUpdate[key] =
+          key === "code" ? String(req.body[key]).toUpperCase().trim() : req.body[key];
+      }
+    }
+
+    coupon = await Coupon.findByIdAndUpdate(req.params.id, sanitizedUpdate);
 
     return sendSuccess(res, 200, { coupon }, 'Coupon updated successfully');
   } catch (error) {
@@ -92,37 +135,28 @@ exports.deleteCoupon = async (req, res, next) => {
 // @access  Private
 exports.validateCoupon = async (req, res, next) => {
   try {
-    const { code, orderAmount, categoryIds, productIds } = req.body;
-    
-    const coupon = await Coupon.findOne({ code: code.toUpperCase() });
+    const { code, orderAmount } = req.body;
+    if (!code || typeof code !== 'string') {
+      return sendError(res, 400, 'Coupon code is required');
+    }
 
+    const coupon = await Coupon.findOne({ code: code.toUpperCase().trim() });
     if (!coupon) {
       return sendError(res, 404, 'Invalid coupon code');
     }
 
-    if (typeof coupon.isValid === 'function' && !coupon.isValid()) {
-      return sendError(res, 400, 'Coupon is expired or inactive');
-    }
-
-    if (typeof coupon.isApplicable === 'function' && !coupon.isApplicable(orderAmount, categoryIds, productIds)) {
-      return sendError(res, 400, 'Coupon is not applicable to this order');
-    }
-
-    let discount = 0;
-    if (typeof coupon.calculateDiscount === 'function') {
-      discount = coupon.calculateDiscount(orderAmount);
-    } else if (coupon.discountType === 'percentage') {
-      discount = (orderAmount * coupon.discountValue) / 100;
-    } else {
-      discount = coupon.discountValue;
+    const result = Coupon.validateAndCalculate(coupon, orderAmount, req.userId);
+    if (!result.valid) {
+      return sendError(res, 400, result.message);
     }
 
     return sendSuccess(res, 200, {
       coupon: {
         code: coupon.code,
         discountType: coupon.discountType,
-        discountValue: coupon.discountValue,
-        discount
+        discountAmount: coupon.discountAmount,
+        discountValue: coupon.discountAmount,
+        discount: result.discount
       }
     }, 'Coupon validated successfully');
   } catch (error) {
