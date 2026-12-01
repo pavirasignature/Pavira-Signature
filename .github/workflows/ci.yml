@@ -50,8 +50,10 @@ jobs:
         working-directory: frontend
         run: npm ci || npm install
 
-      - name: Type Check & Build Validation
+      - name: Lint, Typecheck & Build Validation
         working-directory: frontend
         env:
           NEXT_PUBLIC_API_URL: /api
-        run: npx tsc --noEmit
+        run: |
+          npm run lint
+          npx tsc --noEmit
