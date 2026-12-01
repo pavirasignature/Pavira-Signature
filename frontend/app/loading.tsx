@@ -1,14 +1,26 @@
 export default function Loading() {
   return (
-    <div className="min-h-screen bg-[#1B2D20] flex items-center justify-center">
-      <div className="flex flex-col items-center gap-4">
-        {/* Animated logo pulse */}
-        <div className="w-16 h-16 rounded-full border-2 border-[#D4AF37]/30 flex items-center justify-center animate-pulse">
-          <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#68BA7F] to-[#D4AF37] animate-spin" 
-               style={{ animationDuration: '1.5s' }} />
+    <div
+      className="min-h-screen bg-[#F9F6F0] flex items-center justify-center px-6"
+      role="status"
+      aria-live="polite"
+      aria-label="Loading Pavira Signature"
+    >
+      <div className="flex flex-col items-center gap-5 text-center">
+        <div className="relative w-14 h-14 flex items-center justify-center">
+          <div className="absolute inset-0 border border-[#D4AF37]/40 animate-pulse" />
+          <div
+            className="w-7 h-7 border-2 border-[#0C3A2E] border-t-[#D4AF37] rounded-full animate-spin"
+            style={{ animationDuration: "1.1s" }}
+          />
         </div>
-        <div className="text-[#D4AF37]/60 text-sm font-semibold tracking-widest uppercase animate-pulse">
-          Loading
+        <div className="space-y-1">
+          <p className="font-serif text-lg tracking-[0.22em] uppercase text-[#0C3A2E]">
+            Pavira Signature
+          </p>
+          <p className="text-[11px] text-[#1A1A1A]/55 font-medium tracking-[0.28em] uppercase">
+            Curating your experience
+          </p>
         </div>
       </div>
     </div>

@@ -2,7 +2,7 @@
 
 import React, { useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, ShoppingBag, ArrowRight } from "lucide-react";
+import { X, ShoppingBag, ArrowRight, Truck, Minus, Plus } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useStore } from "@/store/useStore";
@@ -13,24 +13,33 @@ interface CartDrawerProps {
   onClose: () => void;
 }
 
+const FREE_SHIPPING_THRESHOLD = 999;
+
 export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
   const cart = useStore((state: any) => state.cart);
   const removeFromCart = useStore((state: any) => state.removeFromCart);
   const updateQuantity = useStore((state: any) => state.updateCartQuantity);
 
-  const subtotal = cart.reduce((total: number, item: any) => total + (item.price * item.quantity), 0);
+  const subtotal = cart.reduce((total: number, item: any) => total + item.price * item.quantity, 0);
+  const remainingForFreeShipping = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
+  const shippingProgress = Math.min(100, Math.round((subtotal / FREE_SHIPPING_THRESHOLD) * 100));
 
-  // Prevent body scroll when open
+  // Prevent body scroll & bind Escape when open
   useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
+    if (!isOpen) {
       document.body.style.overflow = "unset";
+      return;
     }
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
     return () => {
       document.body.style.overflow = "unset";
+      window.removeEventListener("keydown", onKeyDown);
     };
-  }, [isOpen]);
+  }, [isOpen, onClose]);
 
   return (
     <AnimatePresence>
@@ -41,90 +50,160 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 bg-background/60 backdrop-blur-sm z-[100]"
+            className="fixed inset-0 bg-black/45 backdrop-blur-sm z-[100]"
           />
           <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Shopping bag"
             initial={{ x: "100%" }}
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
-            transition={{ type: "spring", stiffness: 100, damping: 20 }}
-            className="fixed top-0 right-0 bottom-0 w-full sm:w-[450px] bg-background/95 backdrop-blur-2xl border-l border-border z-[101] shadow-2xl flex flex-col"
+            transition={{ type: "spring", stiffness: 280, damping: 32 }}
+            className="fixed top-0 right-0 bottom-0 w-full sm:w-[440px] bg-[#F9F6F0] border-l border-[#0C3A2E]/15 z-[101] shadow-2xl flex flex-col"
           >
             {/* Header */}
-            <div className="flex items-center justify-between p-6 border-b border-border">
-              <h2 className="text-2xl font-brand text-foreground flex items-center gap-3">
-                <ShoppingBag size={24} />
-                Your Collection
+            <div className="flex items-center justify-between px-6 py-5 border-b border-[#1A1A1A]/10 bg-white/70">
+              <h2 className="text-2xl font-brand text-[#1A1A1A] flex items-center gap-3">
+                <ShoppingBag size={20} strokeWidth={1.5} className="text-[#0C3A2E]" />
+                <span>Your Collection</span>
+                {cart.length > 0 && (
+                  <span className="text-xs font-sans font-semibold text-muted-foreground">
+                    ({cart.reduce((sum: number, i: any) => sum + (i.quantity || 1), 0)})
+                  </span>
+                )}
               </h2>
               <button
+                type="button"
+                aria-label="Close shopping bag"
                 onClick={onClose}
-                className="text-muted-foreground hover:text-accent hover:rotate-90 transition-all duration-300"
+                className="p-1.5 text-muted-foreground hover:text-[#0C3A2E] hover:bg-[#0C3A2E]/5 transition-colors"
               >
-                <X size={28} strokeWidth={1.5} />
+                <X size={22} strokeWidth={1.5} />
               </button>
             </div>
 
+            {/* Free Shipping Progress */}
+            {cart.length > 0 && (
+              <div className="px-6 py-3 bg-[#F2EFE9] border-b border-[#1A1A1A]/10">
+                <div className="flex items-center gap-2 text-[11px] font-medium text-[#1A1A1A]/80 mb-2">
+                  <Truck size={14} className="text-[#0C3A2E] shrink-0" />
+                  {remainingForFreeShipping > 0 ? (
+                    <span>
+                      Add{" "}
+                      <strong className="text-[#0C3A2E]">
+                        ₹{remainingForFreeShipping.toLocaleString("en-IN")}
+                      </strong>{" "}
+                      more for complimentary shipping
+                    </span>
+                  ) : (
+                    <span className="text-[#0C3A2E] font-semibold">
+                      Complimentary Pan-India shipping unlocked
+                    </span>
+                  )}
+                </div>
+                <div className="w-full h-1 bg-[#1A1A1A]/10 overflow-hidden">
+                  <div
+                    className="h-full bg-[#0C3A2E] transition-all duration-300"
+                    style={{ width: `${shippingProgress}%` }}
+                  />
+                </div>
+              </div>
+            )}
+
             {/* Cart Items */}
-            <div className="flex-1 overflow-y-auto p-6 space-y-6 scrollbar-thin scrollbar-thumb-muted scrollbar-track-transparent">
+            <div className="flex-1 overflow-y-auto p-6 space-y-4">
               {cart.length === 0 ? (
-                <div className="h-full flex flex-col items-center justify-center text-center opacity-50">
-                  <ShoppingBag size={64} className="text-muted-foreground mb-4 opacity-50" />
-                  <p className="text-lg font-brand text-foreground">Your gallery is empty.</p>
-                  <button onClick={onClose} className="mt-4 text-xs tracking-widest uppercase text-muted-foreground underline underline-offset-4">Continue Exploring</button>
+                <div className="h-full flex flex-col items-center justify-center text-center px-4">
+                  <ShoppingBag size={52} strokeWidth={1} className="text-[#1A1A1A]/25 mb-4" />
+                  <p className="text-2xl font-brand text-[#1A1A1A] mb-1">Your bag is empty</p>
+                  <p className="text-xs text-muted-foreground mb-6">
+                    Explore handcrafted wall clocks, metal art, and bespoke accents.
+                  </p>
+                  <Link
+                    href="/products"
+                    onClick={onClose}
+                    className="bg-[#0C3A2E] text-[#F9F6F0] px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.2em] hover:bg-[#092C23] transition-colors"
+                  >
+                    Explore Collections
+                  </Link>
                 </div>
               ) : (
                 cart.map((item: any) => (
                   <motion.div
                     key={item.product}
                     layout
-                    initial={{ opacity: 0, y: 20 }}
+                    initial={{ opacity: 0, y: 12 }}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.95 }}
-                    className="flex gap-4 bg-muted/50 p-3 rounded-xl border border-border/50 hover:border-accent transition-colors"
+                    exit={{ opacity: 0, scale: 0.96 }}
+                    className="flex gap-4 bg-white p-3.5 border border-[#1A1A1A]/10 hover:border-[#0C3A2E]/30 transition-colors"
                   >
-                    <div className="relative w-24 h-24 rounded-lg overflow-hidden bg-muted flex-shrink-0">
+                    <Link
+                      href={`/products/${item.slug || item.product}`}
+                      onClick={onClose}
+                      className="relative w-20 h-24 overflow-hidden bg-[#F2EFE9] border border-[#1A1A1A]/10 flex-shrink-0"
+                    >
                       <Image
                         src={item.image || config.images.productPlaceholder}
                         alt={item.name}
                         fill
+                        sizes="80px"
                         className="object-cover"
                       />
-                    </div>
-                    <div className="flex flex-col flex-1 justify-between py-1">
+                    </Link>
+                    <div className="flex flex-col flex-1 justify-between py-0.5 min-w-0">
                       <div>
                         <div className="flex justify-between items-start gap-2">
-                          <h3 className="font-brand text-foreground text-lg leading-tight line-clamp-2">
-                            {item.name}
-                          </h3>
-                          <button
-                            onClick={() => removeFromCart(item.product)}
-                            className="text-muted-foreground hover:text-red-500 transition-colors"
+                          <Link
+                            href={`/products/${item.slug || item.product}`}
+                            onClick={onClose}
+                            className="font-serif text-[#1A1A1A] hover:text-[#0C3A2E] text-base leading-snug line-clamp-2 transition-colors"
                           >
-                            <X size={16} />
+                            {item.name}
+                          </Link>
+                          <button
+                            type="button"
+                            aria-label={`Remove ${item.name} from bag`}
+                            onClick={() => removeFromCart(item.product)}
+                            className="text-muted-foreground hover:text-[#A85751] transition-colors shrink-0 p-0.5"
+                          >
+                            <X size={15} />
                           </button>
                         </div>
-                        <p className="text-foreground/80 font-semibold text-sm mt-1">
+                        <p className="text-[#1A1A1A] font-semibold text-sm mt-1">
                           ₹{item.price.toLocaleString("en-IN")}
                         </p>
                       </div>
-                      <div className="flex items-center gap-4 mt-2">
-                        <div className="flex items-center border border-border rounded-md overflow-hidden bg-background">
+                      <div className="flex items-center justify-between mt-3">
+                        <div className="inline-flex items-center border border-[#1A1A1A]/15 bg-[#F9F6F0]">
                           <button
+                            type="button"
+                            aria-label={`Decrease quantity of ${item.name}`}
                             onClick={() => updateQuantity(item.product, Math.max(1, item.quantity - 1))}
-                            className="px-3 py-1 text-muted-foreground hover:bg-muted transition-colors"
+                            className="px-2.5 py-1.5 text-[#1A1A1A]/70 hover:text-[#0C3A2E] hover:bg-white transition-colors"
                           >
-                            -
+                            <Minus size={12} />
                           </button>
-                          <span className="px-3 py-1 text-foreground text-xs font-bold min-w-[30px] text-center">
+                          <span className="px-3 py-1 text-[#1A1A1A] text-xs font-semibold min-w-[30px] text-center border-x border-[#1A1A1A]/10">
                             {item.quantity}
                           </span>
                           <button
-                            onClick={() => updateQuantity(item.product, item.quantity + 1)}
-                            className="px-3 py-1 text-muted-foreground hover:bg-muted transition-colors"
+                            type="button"
+                            aria-label={`Increase quantity of ${item.name}`}
+                            onClick={() =>
+                              updateQuantity(
+                                item.product,
+                                Math.min(item.stock || 999, item.quantity + 1)
+                              )
+                            }
+                            className="px-2.5 py-1.5 text-[#1A1A1A]/70 hover:text-[#0C3A2E] hover:bg-white transition-colors"
                           >
-                            +
+                            <Plus size={12} />
                           </button>
                         </div>
+                        <span className="text-xs font-semibold text-[#0C3A2E]">
+                          ₹{(item.price * item.quantity).toLocaleString("en-IN")}
+                        </span>
                       </div>
                     </div>
                   </motion.div>
@@ -134,21 +213,32 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
 
             {/* Footer / Checkout */}
             {cart.length > 0 && (
-              <div className="p-6 border-t border-border bg-background backdrop-blur-lg">
-                <div className="flex justify-between items-center mb-6">
-                  <span className="text-muted-foreground text-sm uppercase tracking-widest font-bold">Subtotal</span>
-                  <span className="text-2xl font-brand text-foreground">₹{subtotal.toLocaleString("en-IN")}</span>
+              <div className="p-6 border-t border-[#1A1A1A]/10 bg-white space-y-3">
+                <div className="flex justify-between items-center pb-1">
+                  <span className="text-muted-foreground text-xs uppercase tracking-[0.18em] font-semibold">
+                    Subtotal
+                  </span>
+                  <span className="text-2xl font-brand text-[#1A1A1A]">
+                    ₹{subtotal.toLocaleString("en-IN")}
+                  </span>
                 </div>
                 <Link
                   href="/checkout"
                   onClick={onClose}
-                  className="w-full flex items-center justify-center gap-3 bg-[#0C3A2E] text-white py-3.5 rounded-sm font-semibold uppercase tracking-widest text-xs hover:bg-[#0C3A2E]/90 transition-colors"
+                  className="w-full flex items-center justify-center gap-3 bg-[#0C3A2E] text-[#F9F6F0] py-3.5 font-semibold uppercase tracking-[0.2em] text-xs hover:bg-[#092C23] transition-colors"
                 >
                   <span>Proceed to Checkout</span>
-                  <ArrowRight size={16} />
+                  <ArrowRight size={15} />
                 </Link>
-                <p className="text-center text-[10px] text-muted-foreground mt-4 tracking-wider">
-                  Shipping & taxes calculated at checkout.
+                <Link
+                  href="/cart"
+                  onClick={onClose}
+                  className="w-full flex items-center justify-center border border-[#1A1A1A]/20 text-[#1A1A1A] py-2.5 font-semibold uppercase tracking-[0.18em] text-[11px] hover:border-[#0C3A2E] hover:text-[#0C3A2E] transition-colors"
+                >
+                  View Full Bag
+                </Link>
+                <p className="text-center text-[10px] text-muted-foreground pt-1 tracking-wider">
+                  Free Pan-India delivery above ₹999 · Taxes included
                 </p>
               </div>
             )}

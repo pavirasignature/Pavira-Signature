@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { wishlistAPI } from "@/lib/api";
-import { Heart, Star, Info, ShieldCheck, Truck, ArrowRight, CheckCircle2 } from "lucide-react";
+import { Heart, Star, Info, ShieldCheck, Truck, ArrowRight, CheckCircle2, ChevronLeft, ChevronRight, Maximize2, X } from "lucide-react";
 import { getAbsoluteUrl, isExternalUrl } from "@/lib/config";
 import Image from "next/image";
 import { useStore } from "@/store/useStore";
@@ -45,12 +45,71 @@ export default function ProductDetailClient({ product }: { product: Product }) {
   const [quantity, setQuantity] = useState(isOutOfStock ? 0 : 1);
   const [isInWishlist, setIsInWishlist] = useState(false);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
+  const [isLightboxOpen, setIsLightboxOpen] = useState(false);
+
+  const isValidRemoteUrl = (url: string) => {
+    if (!url) return false;
+    if (url.includes("file://") || url.includes("D:") || url.includes("Downloads")) return false;
+    return isExternalUrl(url) || url.startsWith("/") || url.startsWith("uploads/");
+  };
+
+  // Build gallery strictly from authentic uploaded product images
+  const rawImageUrls: string[] = [];
+  if (Array.isArray(product.images)) {
+    for (const img of product.images) {
+      const url = typeof img === "string" ? img : img?.url;
+      if (url && isValidRemoteUrl(url)) {
+        const abs = getAbsoluteUrl(url);
+        if (!rawImageUrls.includes(abs)) rawImageUrls.push(abs);
+      }
+    }
+  }
+  if (product.image && isValidRemoteUrl(product.image)) {
+    const abs = getAbsoluteUrl(product.image);
+    if (!rawImageUrls.includes(abs)) rawImageUrls.unshift(abs);
+  }
+
+  const galleryImages =
+    rawImageUrls.length > 0
+      ? rawImageUrls.map((url, idx) => ({
+          url,
+          label: idx === 0 ? "Primary View" : `Detail View ${idx + 1}`,
+        }))
+      : [
+          {
+            url: "/placeholder.jpg",
+            label: product.name || "Product Preview",
+          },
+        ];
+
+  const galleryImageCount = galleryImages.length;
 
   useEffect(() => {
     if (product && checkStoreWishlist) {
       setIsInWishlist(checkStoreWishlist(product._id || product.id || ""));
     }
   }, [product, wishlist, checkStoreWishlist]);
+
+  useEffect(() => {
+    if (!isLightboxOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsLightboxOpen(false);
+      if (galleryImageCount > 1) {
+        if (e.key === "ArrowRight") {
+          setActiveImageIndex((idx) => (idx + 1) % galleryImageCount);
+        } else if (e.key === "ArrowLeft") {
+          setActiveImageIndex((idx) => (idx - 1 + galleryImageCount) % galleryImageCount);
+        }
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [isLightboxOpen, galleryImageCount]);
 
   const handleWishlist = async () => {
     if (!token) {
@@ -101,41 +160,6 @@ export default function ProductDetailClient({ product }: { product: Product }) {
       iconTheme: { primary: "#2A7D6B", secondary: "#F9F6F0" }
     });
   };
-
-  const isValidRemoteUrl = (url: string) => {
-    if (!url) return false;
-    if (url.includes("file://") || url.includes("D:") || url.includes("Downloads")) return false;
-    return isExternalUrl(url) || url.startsWith("/") || url.startsWith("uploads/");
-  };
-
-  // Build gallery strictly from authentic uploaded product images
-  const rawImageUrls: string[] = [];
-  if (Array.isArray(product.images)) {
-    for (const img of product.images) {
-      const url = typeof img === "string" ? img : img?.url;
-      if (url && isValidRemoteUrl(url)) {
-        const abs = getAbsoluteUrl(url);
-        if (!rawImageUrls.includes(abs)) rawImageUrls.push(abs);
-      }
-    }
-  }
-  if (product.image && isValidRemoteUrl(product.image)) {
-    const abs = getAbsoluteUrl(product.image);
-    if (!rawImageUrls.includes(abs)) rawImageUrls.unshift(abs);
-  }
-
-  const galleryImages =
-    rawImageUrls.length > 0
-      ? rawImageUrls.map((url, idx) => ({
-          url,
-          label: idx === 0 ? "Primary View" : `Detail View ${idx + 1}`,
-        }))
-      : [
-          {
-            url: "/placeholder.jpg",
-            label: product.name || "Product Preview",
-          },
-        ];
 
   // Parse authentic specifications stored on the product
   const parsedSpecs: Array<{ label: string; value: string }> = [];
@@ -215,9 +239,10 @@ export default function ProductDetailClient({ product }: { product: Product }) {
         <div className="grid lg:grid-cols-12 gap-12 lg:gap-16 mb-24 items-start">
           {/* LEFT: 7-IMAGE GALLERY */}
           <div className="lg:col-span-7 flex flex-col gap-4">
-            {/* Active Display with Zoom (B2) and Pinterest (E2) */}
+            {/* Active Display with Zoom (B2) and Fullscreen Lightbox */}
             <div 
-              className="aspect-[4/3] sm:aspect-[16/11] relative w-full overflow-hidden bg-[#F2EFE9] border border-border group cursor-crosshair"
+              className="aspect-[4/3] sm:aspect-[16/11] relative w-full overflow-hidden bg-[#F2EFE9] border border-border group cursor-zoom-in"
+              onClick={() => setIsLightboxOpen(true)}
               onMouseMove={(e) => {
                 const { left, top, width, height } = e.currentTarget.getBoundingClientRect();
                 const x = ((e.clientX - left) / width) * 100;
@@ -235,13 +260,42 @@ export default function ProductDetailClient({ product }: { product: Product }) {
                 className="object-cover object-center transition-transform duration-200 group-hover:scale-150"
                 style={{ transformOrigin: 'var(--x, 50%) var(--y, 50%)' }}
               />
+
+              {/* Gallery Prev / Next Controls */}
+              {galleryImages.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    aria-label="Previous gallery image"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setActiveImageIndex((idx) => (idx - 1 + galleryImages.length) % galleryImages.length);
+                    }}
+                    className="absolute left-3 top-1/2 -translate-y-1/2 z-10 bg-white/90 hover:bg-white text-[#1A1A1A] p-2 border border-border shadow-sm transition-colors"
+                  >
+                    <ChevronLeft size={16} />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Next gallery image"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setActiveImageIndex((idx) => (idx + 1) % galleryImages.length);
+                    }}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 z-10 bg-white/90 hover:bg-white text-[#1A1A1A] p-2 border border-border shadow-sm transition-colors"
+                  >
+                    <ChevronRight size={16} />
+                  </button>
+                </>
+              )}
               
               {/* E2: Pinterest Save Button */}
               <a
                 href={`https://pinterest.com/pin/create/button/?url=${encodeURIComponent(`https://pavirasignature.in/products/${product.id}`)}&media=${encodeURIComponent(galleryImages[activeImageIndex].url)}&description=${encodeURIComponent(product.name)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="absolute top-3 right-3 bg-[#E60023] text-white p-2 rounded-full opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center hover:scale-110"
+                aria-label="Save this piece to Pinterest"
+                className="absolute top-3 right-3 bg-[#E60023] text-white p-2 rounded-full opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center hover:scale-110 z-10"
                 title="Save to Pinterest"
                 onClick={(e) => e.stopPropagation()}
               >
@@ -250,16 +304,23 @@ export default function ProductDetailClient({ product }: { product: Product }) {
                 </svg>
               </a>
 
-              {/* B3: AR/3D Viewer Stub */}
+              {/* Fullscreen Lightbox Trigger */}
               <button 
-                className="absolute bottom-3 right-3 bg-white/90 backdrop-blur-sm px-3 py-1.5 text-[11px] uppercase tracking-wider text-[#1A1A1A] font-semibold border border-border hover:bg-white flex items-center gap-2"
-                onClick={() => toast("AR/3D models are being prepared for this item.", { icon: "👁️" })}
+                type="button"
+                aria-label="Open full-screen image zoom"
+                className="absolute bottom-3 right-3 z-10 bg-white/95 backdrop-blur-sm px-3 py-1.5 text-[11px] uppercase tracking-wider text-[#1A1A1A] font-semibold border border-border hover:bg-white flex items-center gap-1.5 shadow-sm"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setIsLightboxOpen(true);
+                }}
               >
-                View in Room
+                <Maximize2 size={12} />
+                <span>Zoom View</span>
               </button>
 
               <div className="absolute bottom-3 left-3 bg-white/90 backdrop-blur-sm px-3 py-1.5 text-[11px] uppercase tracking-wider text-[#1A1A1A] font-semibold border border-border pointer-events-none">
                 {galleryImages[activeImageIndex].label}
+                {galleryImages.length > 1 ? ` · ${activeImageIndex + 1}/${galleryImages.length}` : ""}
               </div>
             </div>
 
@@ -621,6 +682,72 @@ export default function ProductDetailClient({ product }: { product: Product }) {
         {/* C3: Complete The Look / Related Products */}
         <RelatedProducts productId={product._id || product.id || ""} />
       </div>
+
+      {/* Fullscreen Image Lightbox */}
+      {isLightboxOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${product.name} zoom gallery`}
+          className="fixed inset-0 z-[150] bg-black/90 backdrop-blur-md flex flex-col items-center justify-center p-4 md:p-8"
+          onClick={() => setIsLightboxOpen(false)}
+        >
+          <div className="w-full max-w-5xl flex items-center justify-between text-[#F9F6F0] mb-4" onClick={(e) => e.stopPropagation()}>
+            <div>
+              <p className="font-serif text-lg md:text-xl">{product.name}</p>
+              <p className="text-[11px] uppercase tracking-[0.2em] text-[#D4AF37]">
+                {galleryImages[activeImageIndex].label}
+                {galleryImages.length > 1 ? ` · ${activeImageIndex + 1} of ${galleryImages.length}` : ""}
+              </p>
+            </div>
+            <button
+              type="button"
+              aria-label="Close zoom gallery"
+              onClick={() => setIsLightboxOpen(false)}
+              className="p-2.5 bg-white/10 hover:bg-white/20 text-white border border-white/20 transition-colors"
+            >
+              <X size={20} />
+            </button>
+          </div>
+
+          <div
+            className="relative w-full max-w-5xl aspect-[4/3] max-h-[75vh] bg-[#1A1A1A] border border-white/15 overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <Image
+              src={galleryImages[activeImageIndex].url}
+              alt={`${product.name} - ${galleryImages[activeImageIndex].label}`}
+              fill
+              sizes="100vw"
+              className="object-contain"
+            />
+            {galleryImages.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  aria-label="Previous image"
+                  onClick={() =>
+                    setActiveImageIndex((idx) => (idx - 1 + galleryImages.length) % galleryImages.length)
+                  }
+                  className="absolute left-3 top-1/2 -translate-y-1/2 p-3 bg-black/60 hover:bg-black/80 text-white border border-white/20 transition-colors"
+                >
+                  <ChevronLeft size={20} />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Next image"
+                  onClick={() =>
+                    setActiveImageIndex((idx) => (idx + 1) % galleryImages.length)
+                  }
+                  className="absolute right-3 top-1/2 -translate-y-1/2 p-3 bg-black/60 hover:bg-black/80 text-white border border-white/20 transition-colors"
+                >
+                  <ChevronRight size={20} />
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

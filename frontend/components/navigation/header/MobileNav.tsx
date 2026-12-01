@@ -3,6 +3,7 @@
 import React, { useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { motion, AnimatePresence, Variants } from "framer-motion";
 import {
   X,
@@ -10,13 +11,13 @@ import {
   Grid2X2,
   Info,
   Phone,
-  LayoutDashboard,
   ShieldCheck,
   LogOut,
   LogIn,
   User,
   ChevronRight,
   Package,
+  Heart,
 } from "lucide-react";
 
 interface MobileNavProps {
@@ -49,11 +50,21 @@ export default function MobileNav({
   handleLogout,
 }: MobileNavProps) {
     const [imgError, setImgError] = React.useState(false);
+    const pathname = usePathname();
 
     useEffect(() => {
       document.body.style.overflow = isOpen ? "hidden" : "unset";
       return () => { document.body.style.overflow = "unset"; };
     }, [isOpen]);
+
+    useEffect(() => {
+      if (!isOpen) return;
+      const handleKeyDown = (e: KeyboardEvent) => {
+        if (e.key === "Escape") onClose();
+      };
+      window.addEventListener("keydown", handleKeyDown);
+      return () => window.removeEventListener("keydown", handleKeyDown);
+    }, [isOpen, onClose]);
 
     const isAdmin = userRole === "admin";
 
@@ -90,11 +101,14 @@ export default function MobileNav({
             {/* Drawer panel */}
             <motion.div
               key="drawer"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Mobile navigation menu"
               variants={drawerVariants}
               initial="hidden"
               animate="show"
               exit="exit"
-              className="fixed top-0 right-0 bottom-0 z-[200] w-[85vw] max-w-sm bg-[#F9F6F0] flex flex-col shadow-2xl"
+              className="fixed top-0 right-0 bottom-0 z-[200] w-[85vw] max-w-sm bg-[#F9F6F0] border-l border-[#1A1A1A]/10 flex flex-col shadow-2xl"
             >
               {/* ── Header ── */}
               <div className="flex items-center justify-between px-5 py-4 border-b border-[#1A1A1A]/10">
@@ -102,13 +116,15 @@ export default function MobileNav({
                   <div className="w-8 h-8 relative">
                     <Image src="/logo.png" alt="Pavira Signature" fill unoptimized className="object-contain" />
                   </div>
-                  <span className="font-brand text-base uppercase tracking-wider text-[#1A1A1A]">
+                  <span className="font-brand text-lg uppercase tracking-[0.12em] text-[#0C3A2E]">
                     Pavira Signature
                   </span>
                 </Link>
                 <button
+                  type="button"
                   onClick={onClose}
-                  className="w-9 h-9 flex items-center justify-center text-[#1A1A1A]/60 hover:text-[#1A1A1A] hover:bg-[#1A1A1A]/5 rounded-full transition-all"
+                  aria-label="Close navigation menu"
+                  className="w-9 h-9 flex items-center justify-center text-[#1A1A1A]/60 hover:text-[#0C3A2E] hover:bg-[#0C3A2E]/5 transition-all"
                 >
                   <X size={20} strokeWidth={1.5} />
                 </button>
@@ -181,25 +197,63 @@ export default function MobileNav({
             })()}
 
             {/* ── Nav links ── */}
-            <nav className="flex-1 overflow-y-auto px-4 py-3 space-y-1">
+            <nav aria-label="Mobile navigation" className="flex-1 overflow-y-auto px-4 py-3 space-y-1">
               {navLinks.map((link, i) => {
                 const Icon = LINK_ICONS[link.label.toUpperCase()] || Home;
+                const isActive =
+                  pathname === link.href ||
+                  (pathname?.startsWith(link.href) && link.href !== "/");
                 return (
                   <motion.div key={link.href} custom={i + 1} variants={itemVariants} initial="hidden" animate="show">
                     <Link
                       href={link.href}
                       onClick={onClose}
-                      className="flex items-center gap-4 px-4 py-3.5 rounded-sm text-[#1A1A1A]/80 hover:text-[#0C3A2E] hover:bg-[#0C3A2E]/5 transition-all group"
+                      className={`flex items-center gap-4 px-4 py-3.5 transition-all group border-l-2 ${
+                        isActive
+                          ? "border-[#D4AF37] bg-[#0C3A2E]/8 text-[#0C3A2E]"
+                          : "border-transparent text-[#1A1A1A]/80 hover:text-[#0C3A2E] hover:bg-[#0C3A2E]/5"
+                      }`}
                     >
-                      <span className="w-8 h-8 flex items-center justify-center bg-[#1A1A1A]/5 group-hover:bg-[#0C3A2E]/10 rounded-sm transition-colors">
+                      <span
+                        className={`w-8 h-8 flex items-center justify-center transition-colors ${
+                          isActive
+                            ? "bg-[#0C3A2E] text-[#F9F6F0]"
+                            : "bg-[#1A1A1A]/5 group-hover:bg-[#0C3A2E]/10"
+                        }`}
+                      >
                         <Icon size={16} strokeWidth={1.5} />
                       </span>
-                      <span className="font-semibold text-sm uppercase tracking-widest">{link.label}</span>
-                      <ChevronRight size={14} className="ml-auto opacity-0 group-hover:opacity-100 transition-opacity" />
+                      <span className="font-semibold text-xs uppercase tracking-[0.18em]">{link.label}</span>
+                      <ChevronRight size={14} className={`ml-auto transition-opacity ${isActive ? "opacity-100 text-[#D4AF37]" : "opacity-0 group-hover:opacity-100"}`} />
                     </Link>
                   </motion.div>
                 );
               })}
+
+              {/* ── Wishlist Quick Link ── */}
+              <motion.div custom={navLinks.length + 1} variants={itemVariants} initial="hidden" animate="show">
+                <Link
+                  href="/wishlist"
+                  onClick={onClose}
+                  className={`flex items-center gap-4 px-4 py-3.5 transition-all group border-l-2 ${
+                    pathname === "/wishlist"
+                      ? "border-[#D4AF37] bg-[#0C3A2E]/8 text-[#0C3A2E]"
+                      : "border-transparent text-[#1A1A1A]/80 hover:text-[#0C3A2E] hover:bg-[#0C3A2E]/5"
+                  }`}
+                >
+                  <span
+                    className={`w-8 h-8 flex items-center justify-center transition-colors ${
+                      pathname === "/wishlist"
+                        ? "bg-[#0C3A2E] text-[#F9F6F0]"
+                        : "bg-[#1A1A1A]/5 group-hover:bg-[#0C3A2E]/10"
+                    }`}
+                  >
+                    <Heart size={16} strokeWidth={1.5} />
+                  </span>
+                  <span className="font-semibold text-xs uppercase tracking-[0.18em]">Wishlist</span>
+                  <ChevronRight size={14} className="ml-auto opacity-0 group-hover:opacity-100 transition-opacity" />
+                </Link>
+              </motion.div>
 
               {/* ── Divider ── */}
               <div className="border-t border-[#1A1A1A]/10 my-3" />

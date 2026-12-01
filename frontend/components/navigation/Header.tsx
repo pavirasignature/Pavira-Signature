@@ -175,14 +175,14 @@ export default function Header() {
               />
             </div>
             <div className="flex flex-col items-start justify-center">
-              <span className="brand-name text-lg md:text-xl font-brand font-normal text-foreground transition-all duration-300 tracking-wide leading-tight uppercase">
+              <span className="brand-name text-xl md:text-2xl font-brand font-medium text-[#0C3A2E] transition-all duration-300 tracking-[0.12em] leading-tight uppercase">
                 Pavira Signature
               </span>
             </div>
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-10">
+          <nav aria-label="Main navigation" className="hidden md:flex items-center gap-10">
             {navLinks.map((link) => {
               const isActive =
                 pathname === link.href ||
@@ -191,17 +191,17 @@ export default function Header() {
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={`text-sm tracking-wide transition-all duration-300 relative group font-medium uppercase ${
+                  className={`text-xs tracking-[0.18em] transition-all duration-300 relative group font-semibold uppercase ${
                     isActive
-                      ? "text-accent"
-                      : "text-foreground/80 hover:text-accent"
+                      ? "text-[#0C3A2E]"
+                      : "text-foreground/80 hover:text-[#0C3A2E]"
                   }`}
                 >
                   {link.label}
                   <span
-                    className={`absolute -bottom-2 left-1/2 -translate-x-1/2 h-[1px] transition-all duration-300 bg-accent ${
+                    className={`absolute -bottom-2 left-1/2 -translate-x-1/2 h-[1.5px] transition-all duration-300 bg-[#D4AF37] ${
                       isActive
-                        ? "w-1/2"
+                        ? "w-full"
                         : "w-0 group-hover:w-full"
                     }`}
                   />
@@ -216,26 +216,31 @@ export default function Header() {
 
             <Link
               href="/wishlist"
-              className="relative p-2 text-foreground/90 hover:text-accent transition group flex items-center justify-center"
+              aria-label={`Wishlist (${wishlistCount} items)`}
+              className="relative p-2 text-foreground/90 hover:text-[#0C3A2E] transition group flex items-center justify-center"
             >
               <Heart size={22} strokeWidth={1.5} />
               {wishlistCount > 0 && (
-                <span className="absolute -top-1 -right-1 flex items-center justify-center w-4 h-4 text-[10px] font-bold bg-accent text-white rounded-full">
+                <span className="absolute -top-1 -right-1 flex items-center justify-center w-4 h-4 text-[10px] font-bold bg-[#D4AF37] text-[#1A1A1A] rounded-full shadow-sm">
                   {wishlistCount}
                 </span>
               )}
+              <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-0 h-[1px] bg-[#D4AF37] group-hover:w-full transition-all duration-300" />
             </Link>
 
             <button
+              type="button"
               onClick={() => setIsCartOpen(true)}
-              className="relative p-2 text-foreground/90 hover:text-accent transition group flex items-center justify-center"
+              aria-label={`Shopping bag (${cartCount} items)`}
+              className="relative p-2 text-foreground/90 hover:text-[#0C3A2E] transition group flex items-center justify-center"
             >
               <ShoppingBag size={22} strokeWidth={1.5} />
               {cartCount > 0 && (
-                <span className="absolute -top-1 -right-1 flex items-center justify-center w-4 h-4 text-[10px] font-bold bg-accent text-white rounded-full">
+                <span className="absolute -top-1 -right-1 flex items-center justify-center w-4 h-4 text-[10px] font-bold bg-[#0C3A2E] text-[#F9F6F0] rounded-full shadow-sm">
                   {cartCount}
                 </span>
               )}
+              <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-0 h-[1px] bg-[#D4AF37] group-hover:w-full transition-all duration-300" />
             </button>
 
             <div className="w-[1px] h-6 bg-border mx-2" />
@@ -255,6 +260,7 @@ export default function Header() {
             {userRole === "admin" && (
               <Link
                 href="/admin"
+                aria-label="Admin Panel"
                 className="relative p-2 text-[#0C3A2E] hover:text-accent transition flex items-center justify-center bg-[#D4AF37]/10 rounded-full"
                 title="Admin Panel"
               >
@@ -265,18 +271,22 @@ export default function Header() {
             <SearchOverlay />
 
             <button
+              type="button"
               onClick={() => setIsCartOpen(true)}
-              className="relative p-2 text-foreground/90 hover:text-accent transition flex items-center justify-center"
+              aria-label={`Shopping bag (${cartCount} items)`}
+              className="relative p-2 text-foreground/90 hover:text-[#0C3A2E] transition flex items-center justify-center"
             >
               <ShoppingBag size={22} strokeWidth={1.5} />
               {cartCount > 0 && (
-                <span className="absolute -top-1 -right-1 flex items-center justify-center w-4 h-4 text-[10px] font-bold bg-accent text-white rounded-full">
+                <span className="absolute -top-1 -right-1 flex items-center justify-center w-4 h-4 text-[10px] font-bold bg-[#0C3A2E] text-[#F9F6F0] rounded-full shadow-sm">
                   {cartCount}
                 </span>
               )}
             </button>
             <button
-              className="p-2 text-foreground/90 hover:text-accent transition"
+              type="button"
+              aria-label="Open navigation menu"
+              className="p-2 text-foreground/90 hover:text-[#0C3A2E] transition"
               onClick={() => setIsMobileMenuOpen(true)}
             >
               <Menu size={24} strokeWidth={1.5} />

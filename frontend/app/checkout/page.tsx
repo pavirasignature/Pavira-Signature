@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
+import Link from "next/link";
 import Header from "@/components/navigation/Header";
 import Footer from "@/components/navigation/Footer";
 import {
@@ -20,6 +21,7 @@ import {
   Truck,
   Lock,
   ArrowRight,
+  ArrowLeft,
   Check,
   MapPin,
   Tag,
@@ -27,6 +29,7 @@ import {
   Loader2,
   AlertCircle,
   CheckCircle2,
+  ShieldCheck,
 } from "lucide-react";
 import toast from "react-hot-toast";
 
@@ -375,7 +378,7 @@ export default function CheckoutPage() {
               <CheckCircle2 className="text-[#D4AF37]" size={40} />
             </div>
             <h1 className="font-brand text-3xl text-[#1A1A1A] font-normal mb-3">
-              {paymentMethod === "razorpay" ? "Payment completed Successfully" : "Order Confirmed"}
+              {paymentMethod === "razorpay" ? "Payment Completed Successfully" : "Order Confirmed"}
             </h1>
             <p className="text-[#1A1A1A]/60 text-sm mb-2">
               Thank you for your acquisition. We are preparing your consignment
@@ -413,14 +416,47 @@ export default function CheckoutPage() {
 
       <main className="flex-grow pt-32 pb-24">
         <div className="container mx-auto px-4 max-w-6xl">
-          {/* Page Header */}
+          {/* Page Header & 3-Step Visual Stepper */}
           <div className="mb-10 border-b border-[#1A1A1A]/10 pb-6">
-            <h1 className="text-3xl md:text-4xl font-brand text-[#1A1A1A] font-normal mb-1">
-              Secure Checkout
-            </h1>
-            <p className="text-xs uppercase tracking-[0.2em] text-[#1A1A1A]/50 font-light">
-              Complete your acquisition with confidence
-            </p>
+            <Link
+              href="/cart"
+              className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.2em] text-[#0C3A2E] font-semibold hover:text-[#D4AF37] transition-colors mb-4"
+            >
+              <ArrowLeft size={13} />
+              <span>Return to Shopping Cart</span>
+            </Link>
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+              <div>
+                <h1 className="text-3xl md:text-4xl font-brand text-[#1A1A1A] font-normal mb-1">
+                  Secure Checkout
+                </h1>
+                <p className="text-xs uppercase tracking-[0.2em] text-[#1A1A1A]/50 font-light">
+                  Complete your acquisition with confidence
+                </p>
+              </div>
+              <ol aria-label="Checkout progress" className="flex items-center gap-3 text-[11px] uppercase tracking-[0.16em]">
+                <li className="flex items-center gap-2 text-[#0C3A2E] font-semibold">
+                  <span className="w-5 h-5 bg-[#0C3A2E] text-[#F9F6F0] flex items-center justify-center text-[10px]">
+                    1
+                  </span>
+                  <span>Address</span>
+                </li>
+                <span className="w-6 h-[1px] bg-[#1A1A1A]/20" />
+                <li className="flex items-center gap-2 text-[#0C3A2E] font-semibold">
+                  <span className="w-5 h-5 border border-[#0C3A2E] text-[#0C3A2E] flex items-center justify-center text-[10px]">
+                    2
+                  </span>
+                  <span>Payment</span>
+                </li>
+                <span className="w-6 h-[1px] bg-[#1A1A1A]/20" />
+                <li className="flex items-center gap-2 text-[#1A1A1A]/40 font-medium">
+                  <span className="w-5 h-5 border border-[#1A1A1A]/20 text-[#1A1A1A]/40 flex items-center justify-center text-[10px]">
+                    3
+                  </span>
+                  <span>Confirmation</span>
+                </li>
+              </ol>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-5 gap-8 items-start">
@@ -904,10 +940,20 @@ export default function CheckoutPage() {
                     )}
                   </button>
 
-                  {/* Security Trust Badge */}
-                  <div className="flex items-center justify-center gap-1.5 text-[11px] text-[#1A1A1A]/40 pt-1">
-                    <Lock size={11} className="text-[#0C3A2E]" />
-                    <span>Secured by 256-bit SSL encryption · Razorpay</span>
+                  {/* Security & Studio Trust Strip */}
+                  <div className="pt-2 space-y-2 border-t border-[#1A1A1A]/10">
+                    <div className="flex items-center justify-center gap-1.5 text-[11px] text-[#1A1A1A]/55">
+                      <Lock size={11} className="text-[#0C3A2E]" />
+                      <span>256-bit SSL Encrypted Checkout · Razorpay</span>
+                    </div>
+                    <div className="flex items-center justify-center gap-4 text-[10px] uppercase tracking-wider text-muted-foreground">
+                      <span className="flex items-center gap-1">
+                        <ShieldCheck size={11} className="text-[#0C3A2E]" /> Insured Transit
+                      </span>
+                      <span className="flex items-center gap-1">
+                        <Truck size={11} className="text-[#0C3A2E]" /> Studio Crafted
+                      </span>
+                    </div>
                   </div>
                 </div>
               </div>

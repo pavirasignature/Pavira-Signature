@@ -10,9 +10,18 @@
   src: url("/fonts/nunito-latin.woff2") format("woff2");
 }
 
+@font-face {
+  font-family: "Cormorant Garamond";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/cormorant-garamond-latin.woff2") format("woff2");
+}
+
 @layer base {
   :root {
     --font-nunito: "Nunito", sans-serif;
+    --font-cormorant: "Cormorant Garamond", Georgia, serif;
     --background: 40 43% 96%; /* Warm Ivory #F9F6F0 */
     --foreground: 0 0% 10%; /* Almost Black #1A1A1A */
 

@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { productService, featuredProductService } from "@/lib/services";
 import ProductCard, { ProductSkeleton } from "@/components/ProductCard";
+import QuickViewModal from "@/components/QuickViewModal";
 import {
   ArrowRight,
   CheckCircle2,
@@ -17,6 +18,7 @@ export default function HomeClient() {
   const [featuredProducts, setFeaturedProducts] = useState<any[]>([]);
   const [bestSellers, setBestSellers] = useState<any[]>([]);
   const [loadingProducts, setLoadingProducts] = useState(true);
+  const [quickViewProduct, setQuickViewProduct] = useState<any>(null);
 
   useEffect(() => {
     const fetchCollections = async () => {
@@ -216,24 +218,55 @@ export default function HomeClient() {
         </div>
 
         <div className="max-w-4xl mx-auto flex flex-col items-center relative z-10">
-          <p className="text-xs md:text-sm uppercase tracking-[0.35em] mb-5 font-semibold text-[#0C3A2E]">
-            THE ART OF LUXURY
-          </p>
-          <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-brand font-normal text-[#1A1A1A] leading-[1.15] mb-6 tracking-tight">
-            Statement Wall Décor for Beautifully Designed Spaces
+          <div className="inline-flex items-center gap-3 mb-6">
+            <span className="h-[1px] w-8 bg-[#D4AF37]" />
+            <p className="text-[11px] md:text-xs uppercase tracking-[0.35em] font-semibold text-[#0C3A2E]">
+              Ahmedabad Design Studio
+            </p>
+            <span className="h-[1px] w-8 bg-[#D4AF37]" />
+          </div>
+          <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-brand font-normal text-[#1A1A1A] leading-[1.08] mb-6 tracking-tight">
+            Statement Wall Décor for{" "}
+            <span className="text-[#0C3A2E]">Architectural</span> Living Spaces
           </h1>
-          <p className="text-base sm:text-lg md:text-xl font-light text-muted-foreground mb-10 max-w-2xl leading-relaxed">
-            Designed in Ahmedabad · Premium Finishes · Made for Modern Interiors
+          <p className="text-base sm:text-lg font-light text-muted-foreground mb-10 max-w-2xl leading-relaxed">
+            Precision-crafted wall clocks, layered metal art, and bespoke interior accents engineered for modern homes.
           </p>
-          <Link
-            href="/products"
-            className="inline-flex items-center gap-3 bg-[#0C3A2E] text-white hover:bg-[#0C3A2E]/90 px-9 py-4 uppercase tracking-[0.2em] text-xs font-semibold transition-all duration-300 shadow-md hover:shadow-lg"
-          >
-            <span>EXPLORE COLLECTION</span>
-            <ArrowRight size={16} />
-          </Link>
+          <div className="flex flex-col sm:flex-row items-center gap-4">
+            <Link
+              href="/products"
+              className="inline-flex items-center gap-3 bg-[#0C3A2E] text-[#F9F6F0] hover:bg-[#092C23] px-9 py-4 uppercase tracking-[0.22em] text-xs font-semibold transition-all duration-300 shadow-md hover:shadow-lg"
+            >
+              <span>Explore Collection</span>
+              <ArrowRight size={16} />
+            </Link>
+            <Link
+              href="/professionals"
+              className="inline-flex items-center gap-3 border border-[#0C3A2E]/35 text-[#0C3A2E] hover:border-[#0C3A2E] hover:bg-[#0C3A2E]/5 px-8 py-4 uppercase tracking-[0.22em] text-xs font-semibold transition-all duration-300"
+            >
+              <span>Bespoke &amp; Trade</span>
+            </Link>
+          </div>
         </div>
       </section>
+
+      {/* STUDIO TRUST RIBBON */}
+      <div className="border-y border-[#1A1A1A]/10 bg-[#F2EFE9] py-4 px-6">
+        <div className="container mx-auto max-w-6xl grid grid-cols-1 sm:grid-cols-3 gap-3 text-center text-[11px] uppercase tracking-[0.2em] text-[#0C3A2E] font-semibold">
+          <div className="flex items-center justify-center gap-2">
+            <Sparkles size={14} className="text-[#D4AF37]" />
+            <span>Handcrafted in Ahmedabad</span>
+          </div>
+          <div className="flex items-center justify-center gap-2">
+            <Truck size={14} className="text-[#D4AF37]" />
+            <span>Free Insured Shipping Above ₹999</span>
+          </div>
+          <div className="flex items-center justify-center gap-2">
+            <ShieldCheck size={14} className="text-[#D4AF37]" />
+            <span>Bespoke Sizing for Architects</span>
+          </div>
+        </div>
+      </div>
 
       {/* 2. FEATURED COLLECTION (Immediately Below Hero) */}
       <section className="py-24 bg-background">
@@ -260,10 +293,12 @@ export default function HomeClient() {
             {loadingProducts ? (
               [...Array(6)].map((_, i) => <ProductSkeleton key={i} />)
             ) : featuredProducts.length > 0 ? (
-              featuredProducts.map((product: any) => (
+              featuredProducts.map((product: any, idx: number) => (
                 <ProductCard
                   key={product._id || product.id}
                   product={product}
+                  priority={idx < 3}
+                  onQuickView={setQuickViewProduct}
                 />
               ))
             ) : (
@@ -449,12 +484,66 @@ export default function HomeClient() {
                 <ProductCard
                   key={product._id || product.id}
                   product={product}
+                  onQuickView={setQuickViewProduct}
                 />
               ))}
             </div>
           </div>
         </section>
       )}
+
+      {/* CURATED BY SPACE */}
+      <section className="py-20 bg-[#F2EFE9] border-t border-border/60">
+        <div className="container mx-auto px-6 max-w-7xl">
+          <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-12 gap-4 border-b border-border/60 pb-6">
+            <div>
+              <p className="text-xs uppercase tracking-[0.25em] text-[#D4AF37] font-semibold mb-2">
+                Architectural Placement
+              </p>
+              <h2 className="text-3xl md:text-4xl font-brand text-[#1A1A1A]">
+                Curated by Interior Space
+              </h2>
+            </div>
+            <Link
+              href="/products"
+              className="inline-flex items-center gap-2 text-xs uppercase tracking-widest font-semibold text-[#0C3A2E] hover:text-[#D4AF37] transition-colors"
+            >
+              <span>Browse Full Catalog</span>
+              <ArrowRight size={14} />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5">
+            {roomCollections.map((room, idx) => (
+              <Link
+                key={idx}
+                href={room.link}
+                className="group relative bg-white border border-border/70 hover:border-[#0C3A2E]/40 transition-all overflow-hidden flex flex-col"
+              >
+                <div className="aspect-[4/3] relative w-full overflow-hidden bg-muted">
+                  <Image
+                    src={room.image}
+                    alt={`${room.room} wall décor`}
+                    fill
+                    sizes="(max-width: 768px) 100vw, 20vw"
+                    className="object-cover object-center group-hover:scale-105 transition-transform duration-700"
+                  />
+                </div>
+                <div className="p-4 flex flex-col flex-1 justify-between">
+                  <div>
+                    <h3 className="text-base font-serif font-medium text-[#1A1A1A] group-hover:text-[#0C3A2E] transition-colors mb-1">
+                      {room.room}
+                    </h3>
+                    <p className="text-xs text-muted-foreground font-light leading-relaxed">
+                      {room.desc}
+                    </p>
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
 
       {/* 8. CLIENT ASSURANCES & STUDIO GUARANTEES */}
       <section className="py-24 bg-background">
@@ -544,6 +633,13 @@ export default function HomeClient() {
           </Link>
         </div>
       </section>
+
+      {quickViewProduct && (
+        <QuickViewModal
+          product={quickViewProduct}
+          onClose={() => setQuickViewProduct(null)}
+        />
+      )}
     </div>
   );
 }

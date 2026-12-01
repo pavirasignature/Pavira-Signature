@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
+import Link from "next/link";
 import Header from "@/components/navigation/Header";
 import Footer from "@/components/navigation/Footer";
 import { orderService } from "@/lib/services";
@@ -101,35 +102,88 @@ export default function CartPage() {
 
       <main className="flex-grow pt-28 pb-16">
         <div className="container mx-auto px-4 max-w-6xl">
-          <h1 className="text-3xl mb-8 font-serif text-[#1A1A1A]">Shopping Cart</h1>
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 pb-4 border-b border-[#1A1A1A]/10">
+            <div>
+              <p className="text-[11px] uppercase tracking-[0.25em] text-[#D4AF37] font-semibold mb-1">
+                Acquisition Summary
+              </p>
+              <h1 className="text-3xl md:text-4xl font-brand text-[#1A1A1A]">Shopping Cart</h1>
+            </div>
+            <Link
+              href="/products"
+              className="text-xs uppercase tracking-[0.18em] text-[#0C3A2E] font-semibold hover:text-[#D4AF37] transition-colors"
+            >
+              Continue Exploring →
+            </Link>
+          </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             {/* Cart Items */}
             <div className="lg:col-span-2 space-y-4">
+              {/* Free Shipping Progress Banner */}
+              <div className="bg-white border border-[#1A1A1A]/10 p-4">
+                <div className="flex items-center justify-between text-xs mb-2">
+                  <span className="font-medium text-[#1A1A1A]">
+                    {itemsPrice >= 999 ? (
+                      <span className="text-[#0C3A2E] font-semibold">
+                        You&apos;ve unlocked complimentary Pan-India insured shipping
+                      </span>
+                    ) : (
+                      <>
+                        Add{" "}
+                        <strong className="text-[#0C3A2E]">
+                          ₹{(999 - itemsPrice).toLocaleString("en-IN")}
+                        </strong>{" "}
+                        more for complimentary Pan-India shipping
+                      </>
+                    )}
+                  </span>
+                  <span className="text-[11px] text-muted-foreground">
+                    {Math.min(100, Math.round((itemsPrice / 999) * 100))}%
+                  </span>
+                </div>
+                <div className="w-full h-1.5 bg-[#F2EFE9] overflow-hidden">
+                  <div
+                    className="h-full bg-[#0C3A2E] transition-all duration-300"
+                    style={{ width: `${Math.min(100, Math.round((itemsPrice / 999) * 100))}%` }}
+                  />
+                </div>
+              </div>
+
               {cart.map((item) => (
                 <motion.div
                   key={item.product}
                   initial={{ opacity: 0, x: -20 }}
                   animate={{ opacity: 1, x: 0 }}
-                  className="bg-white rounded-sm p-4 border border-[#1A1A1A]/10 flex gap-4"
+                  className="bg-white p-4 border border-[#1A1A1A]/10 hover:border-[#0C3A2E]/30 transition-colors flex gap-4"
                 >
                   {/* Product Image */}
-                  <div className="w-24 h-24 bg-[#F9F6F0] border border-[#1A1A1A]/10 shrink-0">
+                  <Link
+                    href={`/products/${(item as any).slug || item.product}`}
+                    className="w-24 h-28 bg-[#F2EFE9] border border-[#1A1A1A]/10 shrink-0 block overflow-hidden"
+                  >
                     <Image
                       src={item.image || "/placeholder.jpg"}
                       alt={item.name}
                       width={96}
-                      height={96}
+                      height={112}
                       className="w-full h-full object-cover"
                     />
-                  </div>
+                  </Link>
 
                   {/* Product Info */}
                   <div className="flex-1 flex flex-col justify-between py-1">
                     <div>
                       <div className="flex justify-between items-start">
-                        <h3 className="font-semibold text-sm text-[#1A1A1A] line-clamp-1 pr-4">{item.name}</h3>
+                        <Link
+                          href={`/products/${(item as any).slug || item.product}`}
+                          className="font-serif text-base md:text-lg text-[#1A1A1A] hover:text-[#0C3A2E] transition-colors line-clamp-1 pr-4"
+                        >
+                          {item.name}
+                        </Link>
                         <button
+                          type="button"
+                          aria-label={`Remove ${item.name} from cart`}
                           onClick={() => handleRemove(item.product)}
                           disabled={syncing}
                           className="text-[#1A1A1A]/40 hover:text-[#A85751] transition-colors disabled:opacity-50"
@@ -137,8 +191,8 @@ export default function CartPage() {
                           <Trash2 size={16} />
                         </button>
                       </div>
-                      <p className="text-[#1A1A1A] font-bold mt-1 text-sm">
-                        ₹{item.price.toLocaleString()}
+                      <p className="text-[#1A1A1A] font-semibold mt-1 text-sm">
+                        ₹{item.price.toLocaleString("en-IN")}
                       </p>
                     </div>
 
@@ -148,22 +202,33 @@ export default function CartPage() {
                       </div>
                     ) : (
                       /* Quantity */
-                      <div className="flex items-center space-x-1 mt-2">
-                        <button
-                          onClick={() => handleUpdateQuantity(item.product, item.quantity - 1)}
-                          disabled={syncing}
-                          className="w-7 h-7 flex items-center justify-center border border-[#1A1A1A]/10 hover:border-[#0C3A2E] text-[#1A1A1A] transition-colors disabled:opacity-50"
-                        >
-                          <Minus size={12} />
-                        </button>
-                        <span className="w-8 text-center text-xs font-medium text-[#1A1A1A]">{item.quantity}</span>
-                        <button
-                          onClick={() => handleUpdateQuantity(item.product, item.quantity + 1)}
-                          disabled={syncing || item.quantity >= (item.stock || 9999)}
-                          className="w-7 h-7 flex items-center justify-center border border-[#1A1A1A]/10 hover:border-[#0C3A2E] text-[#1A1A1A] transition-colors disabled:opacity-50"
-                        >
-                          <Plus size={12} />
-                        </button>
+                      <div className="flex items-center justify-between mt-3">
+                        <div className="flex items-center">
+                          <button
+                            type="button"
+                            aria-label={`Decrease quantity of ${item.name}`}
+                            onClick={() => handleUpdateQuantity(item.product, item.quantity - 1)}
+                            disabled={syncing}
+                            className="w-8 h-8 flex items-center justify-center border border-[#1A1A1A]/15 hover:border-[#0C3A2E] text-[#1A1A1A] transition-colors disabled:opacity-50"
+                          >
+                            <Minus size={12} />
+                          </button>
+                          <span className="w-9 h-8 flex items-center justify-center border-y border-[#1A1A1A]/15 text-xs font-semibold text-[#1A1A1A]">
+                            {item.quantity}
+                          </span>
+                          <button
+                            type="button"
+                            aria-label={`Increase quantity of ${item.name}`}
+                            onClick={() => handleUpdateQuantity(item.product, item.quantity + 1)}
+                            disabled={syncing || item.quantity >= (item.stock || 9999)}
+                            className="w-8 h-8 flex items-center justify-center border border-[#1A1A1A]/15 hover:border-[#0C3A2E] text-[#1A1A1A] transition-colors disabled:opacity-50"
+                          >
+                            <Plus size={12} />
+                          </button>
+                        </div>
+                        <span className="text-sm font-semibold text-[#0C3A2E]">
+                          ₹{(item.price * item.quantity).toLocaleString("en-IN")}
+                        </span>
                       </div>
                     )}
                   </div>

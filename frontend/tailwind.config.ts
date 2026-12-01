@@ -80,8 +80,8 @@ const config: Config = {
       },
       fontFamily: {
         sans: ["var(--font-nunito)", "sans-serif"],
-        serif: ["var(--font-nunito)", "sans-serif"],
-        brand: ["'Times New Roman'", "Times", "serif"],
+        serif: ["var(--font-cormorant)", "Georgia", "serif"],
+        brand: ["var(--font-cormorant)", "Georgia", "serif"],
       },
       keyframes: {
         "accordion-down": {
