@@ -60,40 +60,45 @@ app.set("trust proxy", 1);
 // CORS configuration
 const allowedOrigins = [
   "http://localhost:3000",
+  "http://127.0.0.1:3000",
   "https://www.pavirasignature.in",
   "https://pavirasignature.in",
+  "https://pavira-signature.vercel.app",
+  "https://pavira-signature-frontend.vercel.app",
   process.env.FRONTEND_URL,
   process.env.PRODUCTION_FRONTEND_URL,
   process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null,
+  process.env.VERCEL_BRANCH_URL ? `https://${process.env.VERCEL_BRANCH_URL}` : null,
+  ...(process.env.ALLOWED_ORIGINS ? process.env.ALLOWED_ORIGINS.split(",").map((s) => s.trim()) : []),
 ].filter(Boolean);
 
 app.use(
   cors({
     origin: function (origin, callback) {
-      // Allow requests with no origin (like mobile apps or curl requests)
+      // Allow requests with no origin (server-to-server, webhooks, curl, mobile apps)
       if (!origin) return callback(null, true);
 
-      // Clean the origin to avoid trailing slash issues
       const cleanOrigin = origin.replace(/\/$/, "");
 
-      // Check if origin is in our allowed origins list
-      const isAllowed = allowedOrigins.some(allowed => {
+      const isAllowed = allowedOrigins.some((allowed) => {
         if (!allowed) return false;
         return allowed.replace(/\/$/, "") === cleanOrigin;
       });
 
-      // Also allow any vercel.app subdomain (useful for Vercel preview/production deployments)
-      let isVercelSubdomain = false;
+      // Only allow project-scoped Vercel preview deployments, not arbitrary *.vercel.app sites
+      let isOwnVercelPreview = false;
       try {
         const parsedUrl = new URL(origin);
-        isVercelSubdomain = parsedUrl.hostname.endsWith(".vercel.app");
+        isOwnVercelPreview =
+          parsedUrl.protocol === "https:" &&
+          /^pavira-signature(?:-[a-z0-9-]+)?\.vercel\.app$/i.test(parsedUrl.hostname);
       } catch (e) {
-        // Ignore parsing error for non-standard origins
+        // Ignore parsing error
       }
 
       if (
         isAllowed ||
-        isVercelSubdomain ||
+        isOwnVercelPreview ||
         process.env.NODE_ENV === "development"
       ) {
         return callback(null, true);
@@ -103,7 +108,7 @@ app.use(
     },
     credentials: true,
     methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With", "X-Session-Id", "X-Auth-Session-Id"],
+    allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With", "X-Session-Id", "X-Auth-Session-Id", "X-Razorpay-Signature"],
     optionsSuccessStatus: 200,
   }),
 );
@@ -112,7 +117,8 @@ app.use(
 app.use((req, res, next) => {
   try {
     helmet({
-      hidePoweredBy: false,
+      hidePoweredBy: true,
+      referrerPolicy: { policy: "strict-origin-when-cross-origin" },
       crossOriginResourcePolicy: false,
     })(req, res, (err) => {
       if (err) return next();
@@ -270,16 +276,24 @@ const xssClean = (req, res, next) => {
 };
 
 // Body parser middleware
-// Skip if body was already parsed upstream (e.g. injected by Next.js API route)
+// Capture rawBody buffer for webhook HMAC signature verification
 app.use((req, res, next) => {
   if (req.body !== undefined && req.body !== null) {
-    // Body already pre-populated — skip Express body parsing
+    // Body already pre-populated — preserve rawBody if absent
+    if (!req.rawBody && typeof req.body === "object") {
+      req.rawBody = Buffer.from(JSON.stringify(req.body));
+    }
     return next();
   }
-  express.json({ limit: "50mb" })(req, res, (err) => {
+  express.json({
+    limit: "10mb",
+    verify: (req, _res, buf) => {
+      req.rawBody = buf;
+    },
+  })(req, res, (err) => {
     if (err) return next(err);
     if (req.body !== undefined && req.body !== null) return next();
-    express.urlencoded({ extended: true, limit: "50mb" })(req, res, next);
+    express.urlencoded({ extended: true, limit: "10mb" })(req, res, next);
   });
 });
 app.use(cookieParser());
@@ -352,11 +366,13 @@ app.get("/api/health", async (req, res) => {
   try {
     const { error } = await supabase.from("categories").select("id", { count: "exact", head: true });
     if (error) {
-      return res.status(500).json({ status: "error", message: "Database connection failed", error: error.message });
+      logger.error("Health check database error", { error: error.message });
+      return res.status(500).json({ status: "error", message: "Database connection failed" });
     }
     res.json({ status: "ok", message: "Server and database are running" });
   } catch (err) {
-    res.status(500).json({ status: "error", message: err.message });
+    logger.error("Health check exception", { error: err.message });
+    res.status(500).json({ status: "error", message: "Health check failed" });
   }
 });
 

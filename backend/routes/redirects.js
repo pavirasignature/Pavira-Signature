@@ -1,6 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const Redirect = require("../models/Redirect");
+const { protect, authorize } = require("../middleware/auth");
 
 // GET /api/redirects
 // Fetch all active redirects for the Next.js middleware
@@ -25,16 +26,24 @@ router.get("/", async (req, res) => {
 });
 
 // POST /api/redirects
-// Create a new redirect (Admin only in real app, simplified here)
-router.post("/", async (req, res) => {
+// Create a new internal redirect (Admin only)
+router.post("/", protect, authorize("admin"), async (req, res) => {
   try {
     const { oldPath, newPath } = req.body;
     
-    if (!oldPath || !newPath) {
+    if (!oldPath || !newPath || typeof oldPath !== "string" || typeof newPath !== "string") {
       return res.status(400).json({ success: false, message: "Please provide oldPath and newPath" });
     }
 
-    const redirect = await Redirect.create({ oldPath, newPath });
+    const cleanOld = oldPath.trim();
+    const cleanNew = newPath.trim();
+
+    // Prevent open external redirects (e.g. https://evil.com or //evil.com)
+    if (!cleanOld.startsWith("/") || cleanOld.startsWith("//") || !cleanNew.startsWith("/") || cleanNew.startsWith("//")) {
+      return res.status(400).json({ success: false, message: "Paths must be relative internal paths starting with '/'" });
+    }
+
+    const redirect = await Redirect.create({ oldPath: cleanOld, newPath: cleanNew });
     res.status(201).json({ success: true, data: redirect });
   } catch (error) {
     console.error("Error creating redirect:", error);

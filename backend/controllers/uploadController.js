@@ -13,6 +13,25 @@ const isCloudinaryConfigured =
   process.env.CLOUDINARY_API_SECRET && 
   process.env.CLOUDINARY_API_SECRET !== 'your_api_secret';
 
+const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024; // 5MB
+const ALLOWED_IMAGE_MIME_TYPES = new Set(["image/jpeg", "image/jpg", "image/png", "image/webp"]);
+const MIME_TO_EXT = {
+  "image/jpeg": ".jpg",
+  "image/jpg": ".jpg",
+  "image/png": ".png",
+  "image/webp": ".webp",
+};
+
+const imageFileFilter = (_req, file, cb) => {
+  if (!ALLOWED_IMAGE_MIME_TYPES.has((file.mimetype || "").toLowerCase())) {
+    const err = new Error("Unsupported file type. Allowed formats: JPEG, PNG, WebP.");
+    err.status = 400;
+    err.isOperational = true;
+    return cb(err, false);
+  }
+  cb(null, true);
+};
+
 let upload;
 
 if (isCloudinaryConfigured) {
@@ -32,18 +51,41 @@ if (isCloudinaryConfigured) {
     },
   });
 
-  upload = multer({ storage: storage });
+  upload = multer({
+    storage: storage,
+    limits: { fileSize: MAX_FILE_SIZE_BYTES, files: 10 },
+    fileFilter: imageFileFilter,
+  });
 } else {
   // Fallback to memory storage, we'll upload to Supabase Storage manually
   const memoryStorage = multer.memoryStorage();
-  upload = multer({ storage: memoryStorage });
+  upload = multer({
+    storage: memoryStorage,
+    limits: { fileSize: MAX_FILE_SIZE_BYTES, files: 10 },
+    fileFilter: imageFileFilter,
+  });
 }
 
 // Helper function to upload buffer to Supabase Storage
 const uploadToSupabase = async (file) => {
+  const mimetype = (file.mimetype || "").toLowerCase();
+  if (!ALLOWED_IMAGE_MIME_TYPES.has(mimetype)) {
+    const err = new Error("Unsupported file type. Allowed formats: JPEG, PNG, WebP.");
+    err.status = 400;
+    err.isOperational = true;
+    throw err;
+  }
+  if (!file.buffer || file.buffer.length > MAX_FILE_SIZE_BYTES) {
+    const err = new Error("File size exceeds maximum limit of 5MB.");
+    err.status = 400;
+    err.isOperational = true;
+    throw err;
+  }
+
   const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9);
-  const ext = path.extname(file.originalname);
-  const filename = `${file.fieldname}-${uniqueSuffix}${ext}`;
+  const ext = MIME_TO_EXT[mimetype] || '.jpg';
+  const safeField = String(file.fieldname || 'image').replace(/[^a-zA-Z0-9_-]/g, '');
+  const filename = `${safeField}-${uniqueSuffix}${ext}`;
 
   let { data, error } = await supabase.storage
     .from('uploads')
@@ -206,8 +248,15 @@ exports.generatePresignedUrls = async (req, res, next) => {
     const urls = [];
 
     for (const file of files) {
+      const mime = String(file?.type || "").toLowerCase();
+      if (!ALLOWED_IMAGE_MIME_TYPES.has(mime)) {
+        return res.status(400).json({
+          success: false,
+          message: "Unsupported file type. Allowed formats: JPEG, PNG, WebP.",
+        });
+      }
       const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9);
-      const ext = require('path').extname(file.name || '') || '.jpg';
+      const ext = MIME_TO_EXT[mime] || '.jpg';
       const filename = `presigned-${uniqueSuffix}${ext}`;
 
       const { data, error } = await supabase.storage

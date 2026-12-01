@@ -1,6 +1,9 @@
 import NextAuth, { NextAuthOptions } from "next-auth";
 import GoogleProvider from "next-auth/providers/google";
 import type { NextApiRequest, NextApiResponse } from "next";
+import crypto from "crypto";
+
+const EPHEMERAL_DEV_SECRET = crypto.randomBytes(32).toString("hex");
 
 // ─── Lazy-load backend modules ────────────────────────────────────────────────
 let _app: any = null;
@@ -67,7 +70,8 @@ function buildNextAuthOptions(): NextAuthOptions {
     ],
     secret:
       process.env.NEXTAUTH_SECRET ||
-      "pavira_signature_nextauth_secret_key_32chars",
+      process.env.JWT_SECRET ||
+      EPHEMERAL_DEV_SECRET,
     pages: {
       signIn: "/login",
       error: "/login",
@@ -162,6 +166,10 @@ function buildNextAuthOptions(): NextAuthOptions {
               }
 
               if (dbUser) {
+                if (dbUser.isBlocked || dbUser.isActive === false) {
+                  throw new Error("Account is blocked or deactivated");
+                }
+
                 // Allot a fresh session ID for this login
                 const generateSessionId = getGenerateSessionId();
                 const freshSessionId = generateSessionId
@@ -200,38 +208,11 @@ function buildNextAuthOptions(): NextAuthOptions {
                   sessionId: freshSessionId || dbUser.sessionId || null,
                 };
               } else {
-                const fallbackId = googleId || `google_${Date.now()}`;
-                token.backendToken = generateToken(fallbackId);
-                token.backendUser = {
-                  id: fallbackId,
-                  email: normalizedEmail,
-                  name: googleProfile.name,
-                  firstName: googleProfile.given_name,
-                  lastName: googleProfile.family_name,
-                  image: googleProfile.picture,
-                  role: "customer",
-                  googleId,
-                  isVerified: true,
-                };
+                (token as any).backendSyncError = "Unable to sync user account";
               }
             } catch (error) {
               console.error("Supabase Google Auth Sync Error:", error);
-              const generateToken = getGenerateToken();
-              const fallbackId = googleId || `google_${Date.now()}`;
-              token.backendToken = generateToken
-                ? generateToken(fallbackId)
-                : `fallback_${fallbackId}`;
-              token.backendUser = {
-                id: fallbackId,
-                email: normalizedEmail,
-                name: googleProfile.name,
-                firstName: googleProfile.given_name,
-                lastName: googleProfile.family_name,
-                image: googleProfile.picture,
-                role: "customer",
-                googleId,
-                isVerified: true,
-              };
+              (token as any).backendSyncError = "Authentication sync failed";
             }
           }
         }
@@ -388,7 +369,7 @@ export default async function handler(
       if (err) {
         console.error("Express Auth Route Error:", err);
         if (!res.headersSent) {
-          res.status(500).json({ error: "Server error", message: err.message });
+          res.status(500).json({ success: false, message: "Internal server error" });
         }
       }
       resolve();

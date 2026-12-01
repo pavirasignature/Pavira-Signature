@@ -80,6 +80,26 @@ async function runTests() {
     "JWT utility does not contain hardcoded production secret"
   );
 
+  const sitemapSource = fs.readFileSync(
+    path.join(__dirname, "../../frontend/app/sitemap.ts"),
+    "utf8"
+  );
+  assert(
+    !sitemapSource.includes("eyJhbGciOi"),
+    "Frontend sitemap.ts contains no hardcoded Supabase JWT/service_role key"
+  );
+
+  const nextConfigSource = fs.readFileSync(
+    path.join(__dirname, "../../frontend/next.config.js"),
+    "utf8"
+  );
+  assert(
+    !nextConfigSource.includes("super_secret_jwt_token_for_pavira_signature_luxury_production") &&
+      !/\bJWT_SECRET\s*:/.test(nextConfigSource) &&
+      !/\bSUPABASE_KEY\s*:/.test(nextConfigSource),
+    "Frontend next.config.js does not inline server secrets in env block"
+  );
+
   // --- START SERVER FOR API TESTING ---
   const server = http.createServer(app);
   await new Promise((resolve) => server.listen(0, resolve));
@@ -154,6 +174,95 @@ async function runTests() {
       custAdminRes.status === 403,
       "Customer users cannot access admin routes (HTTP 403)",
       `Got ${custAdminRes.status}`
+    );
+
+    // 4.3: Redirects mutation requires admin auth
+    const unauthRedirectRes = await fetch(`${baseUrl}/api/redirects`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ oldPath: "/a", newPath: "/b" })
+    });
+    assert(
+      unauthRedirectRes.status === 401,
+      "Unauthenticated POST /api/redirects is blocked (HTTP 401)",
+      `Got ${unauthRedirectRes.status}`
+    );
+
+    const custRedirectRes = await fetch(`${baseUrl}/api/redirects`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${customerToken}`
+      },
+      body: JSON.stringify({ oldPath: "/a", newPath: "/b" })
+    });
+    assert(
+      custRedirectRes.status === 403,
+      "Customer POST /api/redirects is blocked (HTTP 403)",
+      `Got ${custRedirectRes.status}`
+    );
+
+    // 4.4: Upload presigned URLs restricted to admin
+    const custUploadRes = await fetch(`${baseUrl}/api/upload/presigned`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${customerToken}`
+      },
+      body: JSON.stringify({ files: [{ name: "test.jpg", type: "image/jpeg" }] })
+    });
+    assert(
+      custUploadRes.status === 403,
+      "Customer access to /api/upload/presigned is blocked (HTTP 403)",
+      `Got ${custUploadRes.status}`
+    );
+
+    // --- TEST 4B: Payment Security Controls ---
+    console.log("\n--- TEST GROUP 4B: Payment Security & Webhook Controls ---");
+
+    // 4B.1: Disabled unverified card bypass endpoint
+    const cardBypassRes = await fetch(`${baseUrl}/api/payments/card/process`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${customerToken}`
+      },
+      body: JSON.stringify({ orderId: "00000000-0000-0000-0000-000000000000" })
+    });
+    assert(
+      cardBypassRes.status === 410,
+      "Simulated unverified card bypass endpoint is disabled (HTTP 410)",
+      `Got ${cardBypassRes.status}`
+    );
+
+    // 4B.2: Razorpay capture restricted to admin
+    const custCaptureRes = await fetch(`${baseUrl}/api/payments/razorpay/capture`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${customerToken}`
+      },
+      body: JSON.stringify({ paymentId: "pay_test", amount: 100 })
+    });
+    assert(
+      custCaptureRes.status === 403,
+      "Customer cannot invoke Razorpay capture endpoint (HTTP 403)",
+      `Got ${custCaptureRes.status}`
+    );
+
+    // 4B.3: Razorpay webhook rejects invalid signature
+    const badWebhookRes = await fetch(`${baseUrl}/api/payments/razorpay/webhook`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-razorpay-signature": "invalid_signature_hex"
+      },
+      body: JSON.stringify({ event: "payment.captured", payload: {} })
+    });
+    assert(
+      badWebhookRes.status === 400,
+      "Razorpay webhook rejects invalid HMAC signature (HTTP 400)",
+      `Got ${badWebhookRes.status}`
     );
 
     // --- TEST 5: Rate Limiting ---

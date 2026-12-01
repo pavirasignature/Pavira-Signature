@@ -10,16 +10,16 @@ const {
 } = require("../controllers/uploadController");
 const { protect, authorize } = require("../middleware/auth");
 
-// Upload single image
-router.post("/single", protect, uploadSingle, handleSingleUpload);
+// Upload single image (Admin only)
+router.post("/single", protect, authorize("admin"), uploadSingle, handleSingleUpload);
 
-// Upload multiple images
-router.post("/multiple", protect, uploadMultiple, handleMultipleUpload);
+// Upload multiple images (Admin only)
+router.post("/multiple", protect, authorize("admin"), uploadMultiple, handleMultipleUpload);
 
-// Generate presigned URLs for direct uploads
-router.post("/presigned", protect, generatePresignedUrls);
+// Generate presigned URLs for direct uploads (Admin only)
+router.post("/presigned", protect, authorize("admin"), generatePresignedUrls);
 
-// Delete image
+// Delete image (Admin only)
 router.delete("/:publicId", protect, authorize("admin"), deleteImage);
 
 module.exports = router;

@@ -3,11 +3,39 @@
  * Handles Stripe and Razorpay payment processing
  */
 
-const stripe = require("stripe")(process.env.STRIPE_SECRET_KEY);
+const crypto = require("crypto");
+const stripe = process.env.STRIPE_SECRET_KEY
+  ? require("stripe")(process.env.STRIPE_SECRET_KEY)
+  : null;
 const Razorpay = require("razorpay");
 const Order = require("../models/Order");
 const { sendError, sendSuccess } = require("../utils/response");
 const { supabase } = require("../utils/supabase");
+const { sendOrderConfirmationEmail } = require("../utils/email");
+
+const getOrderUserId = (order) =>
+  typeof order?.user === "object" && order.user !== null
+    ? order.user.id || order.user._id
+    : order?.user;
+
+const timingSafeHexEqual = (expectedHex, actualHex) => {
+  if (typeof expectedHex !== "string" || typeof actualHex !== "string") return false;
+  const a = Buffer.from(expectedHex, "utf8");
+  const b = Buffer.from(actualHex, "utf8");
+  if (a.length !== b.length) return false;
+  return crypto.timingSafeEqual(a, b);
+};
+
+const appendAuditEvent = (paymentInfo, event) => {
+  const existingEvents = Array.isArray(paymentInfo?.events) ? paymentInfo.events : [];
+  return [
+    ...existingEvents.slice(-19),
+    {
+      ...event,
+      recordedAt: new Date().toISOString(),
+    },
+  ];
+};
 
 const razorpayKeyId =
   process.env.RAZORPAY_KEY_ID || 
@@ -32,25 +60,40 @@ const razorpay = hasRazorpayKeys
  * POST /api/payments/stripe/create-intent
  */
 exports.createStripePaymentIntent = async (req, res) => {
+  if (!stripe) {
+    return sendError(res, 501, "Stripe is not configured on this server");
+  }
   try {
     const { orderId } = req.body;
+    if (!orderId) {
+      return sendError(res, 400, "Order ID is required");
+    }
 
     const order = await Order.findById(orderId);
     if (!order) {
       return sendError(res, 404, "Order not found");
     }
 
-    if (order.user !== req.userId) {
+    if (String(getOrderUserId(order)) !== String(req.userId) && req.user?.role !== "admin") {
       return sendError(res, 403, "Not authorized to pay for this order");
+    }
+
+    if (order.isPaid || order.paymentInfo?.paymentStatus === "completed") {
+      return sendError(res, 400, "This order has already been paid");
+    }
+
+    const amountInPaise = Math.round(Number(order.totalPrice || 0) * 100);
+    if (amountInPaise < 100) {
+      return sendError(res, 400, "Order amount must be at least ₹1.00");
     }
 
     // Create payment intent
     const paymentIntent = await stripe.paymentIntents.create({
-      amount: Math.round(order.totalPrice * 100), // Convert to paise
+      amount: amountInPaise, // Calculated strictly from DB totalPrice
       currency: "inr",
       metadata: {
-        orderId: order.id || order._id,
-        userId: req.userId,
+        orderId: String(order.id || order._id),
+        userId: String(req.userId),
       },
       description: `Order #${order.orderNumber}`,
     });
@@ -75,31 +118,66 @@ exports.createStripePaymentIntent = async (req, res) => {
  * POST /api/payments/stripe/confirm
  */
 exports.confirmStripePayment = async (req, res) => {
+  if (!stripe) {
+    return sendError(res, 501, "Stripe is not configured on this server");
+  }
   try {
     const { orderId, paymentIntentId } = req.body;
+    if (!orderId || !paymentIntentId) {
+      return sendError(res, 400, "Order ID and paymentIntentId are required");
+    }
 
     const order = await Order.findById(orderId);
     if (!order) {
       return sendError(res, 404, "Order not found");
     }
 
-    if (order.user !== req.userId) {
+    if (String(getOrderUserId(order)) !== String(req.userId) && req.user?.role !== "admin") {
       return sendError(res, 403, "Not authorized to pay for this order");
     }
 
-    // Verify payment intent with Stripe
+    // Idempotency guard
+    if (order.isPaid || order.paymentInfo?.paymentStatus === "completed") {
+      if (order.paymentInfo?.paymentId === paymentIntentId) {
+        return sendSuccess(res, 200, order, "Payment already confirmed");
+      }
+      return sendError(res, 400, "Order has already been paid with another transaction");
+    }
+
+    // Verify payment intent directly with Stripe
     const paymentIntent = await stripe.paymentIntents.retrieve(paymentIntentId);
 
     if (paymentIntent.status !== "succeeded") {
       return sendError(res, 400, "Payment not completed");
     }
 
+    if (String(paymentIntent.metadata?.orderId || "") !== String(order.id || order._id)) {
+      return sendError(res, 400, "Payment intent does not belong to this order");
+    }
+
+    const expectedPaise = Math.round(Number(order.totalPrice || 0) * 100);
+    if (
+      String(paymentIntent.currency || "").toLowerCase() !== "inr" ||
+      Number(paymentIntent.amount_received || 0) < expectedPaise
+    ) {
+      return sendError(res, 400, "Paid amount or currency does not match order total");
+    }
+
     // Update order payment info
     const updatedOrder = await Order.findByIdAndUpdate(orderId, {
       paymentInfo: {
+        ...(order.paymentInfo || {}),
         paymentId: paymentIntent.id,
         paymentStatus: "completed",
+        amountPaid: paymentIntent.amount_received / 100,
+        currency: "INR",
         paidAt: new Date().toISOString(),
+        events: appendAuditEvent(order.paymentInfo, {
+          provider: "stripe",
+          type: "payment_intent.confirmed",
+          transactionId: paymentIntent.id,
+          amount: paymentIntent.amount_received,
+        }),
       },
       isPaid: true,
       paidAt: new Date().toISOString(),
@@ -118,16 +196,26 @@ exports.confirmStripePayment = async (req, res) => {
  * POST /api/payments/stripe/create-checkout-session
  */
 exports.createStripeCheckoutSession = async (req, res) => {
+  if (!stripe) {
+    return sendError(res, 501, "Stripe is not configured on this server");
+  }
   try {
     const { orderId } = req.body;
+    if (!orderId) {
+      return sendError(res, 400, "Order ID is required");
+    }
 
     const order = await Order.findById(orderId);
     if (!order) {
       return sendError(res, 404, "Order not found");
     }
 
-    if (order.user !== req.userId) {
+    if (String(getOrderUserId(order)) !== String(req.userId) && req.user?.role !== "admin") {
       return sendError(res, 403, "Not authorized to pay for this order");
+    }
+
+    if (order.isPaid || order.paymentInfo?.paymentStatus === "completed") {
+      return sendError(res, 400, "This order has already been paid");
     }
 
     const lineItems = order.items.map((item) => {
@@ -217,12 +305,22 @@ exports.createStripeCheckoutSession = async (req, res) => {
  * POST /api/payments/stripe/verify
  */
 exports.verifyStripeSession = async (req, res) => {
+  if (!stripe) {
+    return sendError(res, 501, "Stripe is not configured on this server");
+  }
   try {
     const { sessionId, orderId } = req.body;
+    if (!sessionId || !orderId) {
+      return sendError(res, 400, "sessionId and orderId are required");
+    }
 
     const order = await Order.findById(orderId);
     if (!order) {
       return sendError(res, 404, "Order not found");
+    }
+
+    if (String(getOrderUserId(order)) !== String(req.userId) && req.user?.role !== "admin") {
+      return sendError(res, 403, "Not authorized to verify this payment");
     }
 
     const session = await stripe.checkout.sessions.retrieve(sessionId);
@@ -231,11 +329,40 @@ exports.verifyStripeSession = async (req, res) => {
       return sendError(res, 400, "Payment has not been completed");
     }
 
+    if (String(session.metadata?.orderId || "") !== String(order.id || order._id)) {
+      return sendError(res, 400, "Stripe session does not match this order");
+    }
+
+    const expectedPaise = Math.round(Number(order.totalPrice || 0) * 100);
+    if (
+      String(session.currency || "").toLowerCase() !== "inr" ||
+      Number(session.amount_total || 0) < expectedPaise
+    ) {
+      return sendError(res, 400, "Paid amount or currency does not match order total");
+    }
+
+    const txId = session.payment_intent || session.id;
+    if (order.isPaid || order.paymentInfo?.paymentStatus === "completed") {
+      if (order.paymentInfo?.paymentId === txId) {
+        return sendSuccess(res, 200, order, "Stripe payment already verified");
+      }
+      return sendError(res, 400, "Order has already been paid with another transaction");
+    }
+
     const updatedOrder = await Order.findByIdAndUpdate(orderId, {
       paymentInfo: {
-        paymentId: session.payment_intent || session.id,
+        ...(order.paymentInfo || {}),
+        paymentId: txId,
         paymentStatus: "completed",
+        amountPaid: session.amount_total / 100,
+        currency: "INR",
         paidAt: new Date().toISOString(),
+        events: appendAuditEvent(order.paymentInfo, {
+          provider: "stripe",
+          type: "checkout_session.verified",
+          transactionId: txId,
+          amount: session.amount_total,
+        }),
       },
       isPaid: true,
       paidAt: new Date().toISOString(),
@@ -329,9 +456,8 @@ exports.verifyRazorpayPayment = async (req, res) => {
   try {
     const { orderId, razorpayPaymentId, razorpayOrderId, razorpaySignature } =
       req.body;
-    const crypto = require("crypto");
 
-    if (!razorpayPaymentId || !razorpayOrderId || !razorpaySignature) {
+    if (!orderId || !razorpayPaymentId || !razorpayOrderId || !razorpaySignature) {
       return sendError(res, 400, "Missing payment verification parameters");
     }
 
@@ -344,14 +470,14 @@ exports.verifyRazorpayPayment = async (req, res) => {
       return sendError(res, 500, "Razorpay secret key not found");
     }
 
-    // Verify HMAC-SHA256 signature (STEP 7)
+    // Verify HMAC-SHA256 signature using constant-time comparison
     const body = razorpayOrderId + "|" + razorpayPaymentId;
     const expectedSignature = crypto
       .createHmac("sha256", secret)
       .update(body)
       .digest("hex");
 
-    if (expectedSignature !== razorpaySignature) {
+    if (!timingSafeHexEqual(expectedSignature, String(razorpaySignature))) {
       console.warn("Security Alert: Invalid Razorpay signature for order:", orderId);
       return sendError(res, 400, "Invalid payment signature. Verification failed.");
     }
@@ -361,40 +487,69 @@ exports.verifyRazorpayPayment = async (req, res) => {
       return sendError(res, 404, "Order not found");
     }
 
-    const orderUserId = typeof order.user === "object" ? order.user?.id : order.user;
+    const orderUserId = getOrderUserId(order);
     if (String(orderUserId) !== String(req.userId) && req.user?.role !== "admin") {
       return sendError(res, 403, "Not authorized to verify this payment");
     }
 
-    // Explicit capture check if payment status is authorized (STEP 8)
-    try {
-      const payment = await razorpay.payments.fetch(razorpayPaymentId);
-      if (payment && payment.status === "authorized") {
-        await razorpay.payments.capture(
-          razorpayPaymentId,
-          payment.amount,
-          payment.currency || "INR",
-        );
-      }
-    } catch (captureErr) {
-      console.log("Razorpay capture check note:", captureErr.message);
+    // Verify razorpayOrderId matches the order created for this DB order
+    if (
+      order.paymentInfo?.razorpayOrderId &&
+      String(order.paymentInfo.razorpayOrderId) !== String(razorpayOrderId)
+    ) {
+      return sendError(res, 400, "Razorpay order ID mismatch");
     }
 
-    // Update order status in Supabase (STEP 9)
+    // Idempotency guard against duplicate submissions
+    if (order.isPaid || order.paymentInfo?.paymentStatus === "completed") {
+      if (order.paymentInfo?.paymentId === razorpayPaymentId) {
+        return sendSuccess(res, 200, order, "Payment already verified");
+      }
+      return sendError(res, 400, "Order has already been paid with another transaction");
+    }
+
+    // Fetch authoritative payment state, amount, and currency from Razorpay
+    const expectedPaise = Math.round(Number(order.totalPrice || 0) * 100);
+    const payment = await razorpay.payments.fetch(razorpayPaymentId);
+    if (!payment) {
+      return sendError(res, 400, "Unable to verify payment with gateway");
+    }
+    if (String(payment.currency || "").toUpperCase() !== "INR" || Number(payment.amount || 0) < expectedPaise) {
+      return sendError(res, 400, "Payment amount or currency mismatch");
+    }
+    if (payment.status === "authorized") {
+      await razorpay.payments.capture(
+        razorpayPaymentId,
+        payment.amount,
+        payment.currency || "INR",
+      );
+    } else if (payment.status !== "captured") {
+      return sendError(res, 400, `Payment is not captured (status: ${payment.status})`);
+    }
+
+    // Update order status in Supabase
     const updatedOrder = await Order.findByIdAndUpdate(orderId, {
       paymentInfo: {
         ...(order.paymentInfo || {}),
         paymentId: razorpayPaymentId,
         razorpayOrderId: razorpayOrderId,
         paymentStatus: "completed",
+        amountPaid: Number(payment.amount) / 100,
+        currency: payment.currency || "INR",
         paidAt: new Date().toISOString(),
+        events: appendAuditEvent(order.paymentInfo, {
+          provider: "razorpay",
+          type: "payment.verified",
+          transactionId: razorpayPaymentId,
+          amount: Number(payment.amount),
+        }),
       },
       isPaid: true,
       paidAt: new Date().toISOString(),
       orderStatus: "confirmed",
     });
 
-    // Send confirmation email (STEP 10)
+    // Send confirmation email
     try {
       const { data: userData } = await supabase
         .from("users")
@@ -448,8 +603,8 @@ exports.captureRazorpayPayment = async (req, res) => {
  */
 exports.handleRazorpayWebhook = async (req, res) => {
   try {
-    const crypto = require("crypto");
     const webhookSignature = req.headers["x-razorpay-signature"];
+    const webhookEventId = req.headers["x-razorpay-event-id"];
     const webhookSecret =
       process.env.RAZORPAY_WEBHOOK_SECRET || process.env.RAZORPAY_KEY_SECRET;
 
@@ -457,13 +612,16 @@ exports.handleRazorpayWebhook = async (req, res) => {
       return res.status(400).json({ status: "error", message: "Missing webhook signature or secret" });
     }
 
-    // Verify webhook signature
+    // Verify webhook signature against raw request payload when available
+    const payloadToSign = req.rawBody
+      ? req.rawBody
+      : Buffer.from(JSON.stringify(req.body || {}), "utf8");
     const expectedSignature = crypto
       .createHmac("sha256", webhookSecret)
-      .update(JSON.stringify(req.body))
+      .update(payloadToSign)
       .digest("hex");
 
-    if (expectedSignature !== webhookSignature) {
+    if (!timingSafeHexEqual(expectedSignature, String(webhookSignature))) {
       console.warn("Razorpay Webhook: Invalid signature rejected");
       return res.status(400).json({ status: "error", message: "Invalid webhook signature" });
     }
@@ -480,36 +638,66 @@ exports.handleRazorpayWebhook = async (req, res) => {
     ) {
       const paymentEntity = payload.payment?.entity;
       const orderNotes = paymentEntity?.notes || {};
-      const orderId = orderNotes.orderId || paymentEntity?.description;
+      const orderId = orderNotes.orderId;
 
-      if (orderId) {
+      if (orderId && paymentEntity) {
         const existingOrder = await Order.findById(orderId);
-        if (existingOrder && !existingOrder.isPaid) {
-          await Order.findByIdAndUpdate(orderId, {
-            paymentInfo: {
-              paymentId: paymentEntity.id,
-              paymentStatus: "completed",
-              paidAt: new Date().toISOString(),
-            },
-            isPaid: true,
-            paidAt: new Date().toISOString(),
-            orderStatus: "confirmed",
-          });
-          console.log(`Razorpay Webhook: Order ${orderId} marked as paid`);
+        if (existingOrder) {
+          // Replay protection via event ID or already-paid check
+          const processedEvents = Array.isArray(existingOrder.paymentInfo?.processedWebhookIds)
+            ? existingOrder.paymentInfo.processedWebhookIds
+            : [];
+          if (webhookEventId && processedEvents.includes(webhookEventId)) {
+            return res.status(200).json({ status: "ok", deduplicated: true });
+          }
 
-          // Attempt email confirmation via webhook
-          try {
-            const { data: userData } = await supabase
-              .from("users")
-              .select("email")
-              .eq("id", existingOrder.user)
-              .single();
-            if (userData && userData.email) {
-              const { sendOrderConfirmationEmail } = require("../utils/email");
-              await sendOrderConfirmationEmail(userData.email, existingOrder);
+          const expectedPaise = Math.round(Number(existingOrder.totalPrice || 0) * 100);
+          if (
+            String(paymentEntity.currency || "").toUpperCase() !== "INR" ||
+            Number(paymentEntity.amount || 0) < expectedPaise
+          ) {
+            console.warn(`Razorpay Webhook: Amount/currency mismatch on order ${orderId}`);
+            return res.status(400).json({ status: "error", message: "Amount or currency mismatch" });
+          }
+
+          if (!existingOrder.isPaid) {
+            await Order.findByIdAndUpdate(orderId, {
+              paymentInfo: {
+                ...(existingOrder.paymentInfo || {}),
+                paymentId: paymentEntity.id,
+                paymentStatus: "completed",
+                amountPaid: Number(paymentEntity.amount) / 100,
+                currency: paymentEntity.currency || "INR",
+                paidAt: new Date().toISOString(),
+                processedWebhookIds: webhookEventId
+                  ? [...processedEvents.slice(-19), webhookEventId]
+                  : processedEvents,
+                events: appendAuditEvent(existingOrder.paymentInfo, {
+                  provider: "razorpay_webhook",
+                  type: event,
+                  transactionId: paymentEntity.id,
+                  eventId: webhookEventId || null,
+                }),
+              },
+              isPaid: true,
+              paidAt: new Date().toISOString(),
+              orderStatus: "confirmed",
+            });
+            console.log(`Razorpay Webhook: Order ${orderId} marked as paid`);
+
+            // Attempt email confirmation via webhook
+            try {
+              const { data: userData } = await supabase
+                .from("users")
+                .select("email")
+                .eq("id", getOrderUserId(existingOrder))
+                .single();
+              if (userData && userData.email) {
+                await sendOrderConfirmationEmail(userData.email, existingOrder);
+              }
+            } catch (emailErr) {
+              console.warn("Webhook email notice:", emailErr.message);
             }
-          } catch (emailErr) {
-            console.warn("Webhook email notice:", emailErr.message);
           }
         }
       }
@@ -518,15 +706,21 @@ exports.handleRazorpayWebhook = async (req, res) => {
       const orderNotes = paymentEntity?.notes || {};
       const orderId = orderNotes.orderId;
 
-      if (orderId) {
+      if (orderId && paymentEntity) {
         const failedOrder = await Order.findById(orderId);
-        if (failedOrder) {
+        if (failedOrder && !failedOrder.isPaid) {
           await Order.findByIdAndUpdate(orderId, {
             paymentInfo: {
               ...(failedOrder.paymentInfo || {}),
               paymentStatus: "failed",
               paymentId: paymentEntity.id,
-            }
+              events: appendAuditEvent(failedOrder.paymentInfo, {
+                provider: "razorpay_webhook",
+                type: "payment.failed",
+                transactionId: paymentEntity.id,
+                eventId: webhookEventId || null,
+              }),
+            },
           });
           console.log(`Razorpay Webhook: Payment failed for Order ${orderId}`);
         }
@@ -544,12 +738,18 @@ exports.handleRazorpayWebhook = async (req, res) => {
         if (matchedOrders && matchedOrders.length > 0) {
           for (const ord of matchedOrders) {
             const fullOrd = await Order.findById(ord.id);
-            if (fullOrd) {
+            if (fullOrd && fullOrd.orderStatus !== "refunded") {
               await Order.findByIdAndUpdate(ord.id, {
                 orderStatus: "refunded",
                 paymentInfo: {
                   ...(fullOrd.paymentInfo || {}),
                   paymentStatus: "refunded",
+                  events: appendAuditEvent(fullOrd.paymentInfo, {
+                    provider: "razorpay_webhook",
+                    type: event,
+                    transactionId: paymentId,
+                    eventId: webhookEventId || null,
+                  }),
                 },
               });
               console.log(`Razorpay Webhook: Order ${ord.id} marked as refunded`);
@@ -562,7 +762,7 @@ exports.handleRazorpayWebhook = async (req, res) => {
     return res.status(200).json({ status: "ok" });
   } catch (error) {
     console.error("Razorpay webhook error:", error);
-    return res.status(500).json({ status: "error", message: error.message });
+    return res.status(500).json({ status: "error", message: "Webhook processing failed" });
   }
 };
 
@@ -573,18 +773,29 @@ exports.handleRazorpayWebhook = async (req, res) => {
 exports.confirmCODPayment = async (req, res) => {
   try {
     const { orderId } = req.body;
+    if (!orderId) {
+      return sendError(res, 400, "Order ID is required");
+    }
 
     const order = await Order.findById(orderId);
     if (!order) {
       return sendError(res, 404, "Order not found");
     }
 
-    if (order.user !== req.userId) {
+    if (String(getOrderUserId(order)) !== String(req.userId) && req.user?.role !== "admin") {
       return sendError(res, 403, "Not authorized to confirm this order");
+    }
+
+    if (String(order.paymentMethod || "").toLowerCase() !== "cod") {
+      return sendError(res, 400, "Order payment method is not Cash on Delivery");
     }
 
     if (order.isPaid) {
       return sendError(res, 400, "Order is already paid");
+    }
+
+    if (["cancelled", "delivered", "refunded"].includes(order.orderStatus)) {
+      return sendError(res, 400, `Cannot confirm order in ${order.orderStatus} state`);
     }
 
     if (order.orderStatus === "confirmed") {
@@ -593,8 +804,13 @@ exports.confirmCODPayment = async (req, res) => {
 
     const updatedOrder = await Order.findByIdAndUpdate(orderId, {
       paymentInfo: {
+        ...(order.paymentInfo || {}),
         paymentStatus: "pending",
         paidAt: null,
+        events: appendAuditEvent(order.paymentInfo, {
+          provider: "cod",
+          type: "cod.confirmed",
+        }),
       },
       orderStatus: "confirmed",
     });
@@ -607,57 +823,16 @@ exports.confirmCODPayment = async (req, res) => {
 };
 
 /**
- * Process Card Payment (Built-in)
+ * Disabled Direct Card Processing Endpoint
  * POST /api/payments/card/process
- * Processes card payment without external gateway and marks order as paid
+ * Simulated card checkout without a gateway is prohibited in production.
  */
-exports.processCardPayment = async (req, res) => {
-  try {
-    const { orderId, cardLast4, cardBrand } = req.body;
-
-    if (!orderId) {
-      return sendError(res, 400, "Order ID is required");
-    }
-
-    const order = await Order.findById(orderId);
-    if (!order) {
-      return sendError(res, 404, "Order not found");
-    }
-
-    if (order.user !== req.userId) {
-      return sendError(res, 403, "Not authorized to pay for this order");
-    }
-
-    if (order.isPaid) {
-      return sendError(res, 400, "Order is already paid");
-    }
-
-    // Generate a simulated transaction ID
-    const txnId = "TXN_" + Date.now() + "_" + Math.random().toString(36).substring(2, 8).toUpperCase();
-
-    // Update order as paid
-    const updatedOrder = await Order.findByIdAndUpdate(orderId, {
-      paymentInfo: {
-        paymentId: txnId,
-        paymentStatus: "completed",
-        paidAt: new Date().toISOString(),
-        cardLast4: cardLast4 || "****",
-        cardBrand: cardBrand || "card",
-      },
-      isPaid: true,
-      paidAt: new Date().toISOString(),
-      orderStatus: "confirmed",
-      paymentMethod: "card",
-    });
-
-    return sendSuccess(res, 200, {
-      order: updatedOrder,
-      transactionId: txnId,
-    }, "Card payment processed successfully");
-  } catch (error) {
-    console.error("Process card payment error:", error);
-    return sendError(res, 500, "Error processing card payment", error.message);
-  }
+exports.processCardPayment = async (_req, res) => {
+  return sendError(
+    res,
+    410,
+    "Direct unverified card processing is disabled. Please complete payment through Razorpay or Stripe.",
+  );
 };
 
 /**

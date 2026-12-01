@@ -10,12 +10,42 @@ const getBackendBaseUrl = () => {
 
 async function forward(request: NextRequest) {
   try {
-    const backendBaseUrl = getBackendBaseUrl();
-    const targetPath = request.nextUrl.searchParams.get("path") || "";
+    const backendBaseUrl = getBackendBaseUrl().replace(/\/+$/, "");
+    const rawTargetPath = (request.nextUrl.searchParams.get("path") || "").trim();
+
+    // Prevent SSRF, protocol smuggling, or path traversal outside /api/*
+    if (
+      rawTargetPath.includes("..") ||
+      rawTargetPath.includes("://") ||
+      rawTargetPath.startsWith("//") ||
+      rawTargetPath.includes("@") ||
+      !/^[a-zA-Z0-9/_-]*$/.test(rawTargetPath)
+    ) {
+      return NextResponse.json(
+        { success: false, message: "Invalid proxy path" },
+        { status: 400 },
+      );
+    }
+
+    const cleanTargetPath = rawTargetPath.replace(/^\/+/, "");
     const searchParams = new URLSearchParams(request.nextUrl.searchParams);
     searchParams.delete("path");
     const query = searchParams.toString();
-    const targetUrl = `${backendBaseUrl}/api/${targetPath}${query ? `?${query}` : ""}`;
+
+    const baseOrigin = new URL(backendBaseUrl).origin;
+    const resolvedUrl = new URL(
+      `/api/${cleanTargetPath}${query ? `?${query}` : ""}`,
+      backendBaseUrl,
+    );
+
+    if (resolvedUrl.origin !== baseOrigin || !resolvedUrl.pathname.startsWith("/api/")) {
+      return NextResponse.json(
+        { success: false, message: "Invalid proxy destination" },
+        { status: 400 },
+      );
+    }
+
+    const targetUrl = resolvedUrl.toString();
 
     const headers = new Headers(request.headers);
     headers.delete("host");

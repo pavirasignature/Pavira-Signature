@@ -143,32 +143,8 @@ function CardPaymentContent() {
     if (!validate()) return;
     if (!orderId) return;
 
-    setProcessing(true);
-    try {
-      // Simulate a brief processing delay for realistic UX
-      await new Promise((resolve) => setTimeout(resolve, 2000));
-
-      const response = await paymentService.processCardPayment({
-        orderId,
-        cardLast4: rawNum.slice(-4),
-        cardBrand: brand,
-      });
-
-      const txnId = response?.data?.transactionId || response?.transactionId || 'TXN_SUCCESS';
-      setTransactionId(txnId);
-      clearCart();
-      setSuccess(true);
-
-      // Redirect to success page after animation
-      setTimeout(() => {
-        router.push('/payment/success');
-      }, 3000);
-    } catch (err: any) {
-      console.error('Card payment failed:', err);
-      toast.error(err.response?.data?.message || 'Payment failed. Please try again.');
-    } finally {
-      setProcessing(false);
-    }
+    toast.error('Direct card processing is disabled for security. Redirecting to secure checkout...');
+    router.replace('/checkout');
   };
 
   // ─── Success state ───
