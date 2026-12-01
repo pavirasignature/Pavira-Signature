@@ -28,49 +28,49 @@ const COLLECTION_TILES = [
     title: "Wall Clocks",
     slug: "wall-clocks",
     image:
-      "https://images.unsplash.com/photo-1563861826100-9cb868fdbe1c?auto=format&fit=crop&w=800&q=80",
+      "https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/products/aura-silent-brushed-gold-wall-clock.jpg",
   },
   {
     title: "Wall Art",
     slug: "wall-arts",
     image:
-      "https://images.unsplash.com/photo-1513542789411-b6a5d4f31634?auto=format&fit=crop&w=800&q=80",
+      "https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/products/eternal-gilded-lotus-wall-art.jpg",
   },
   {
     title: "Canvas Art",
     slug: "canvas",
     image:
-      "https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?auto=format&fit=crop&w=800&q=80",
+      "https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/collections/canvas-art.jpg",
   },
   {
     title: "Decorative Mirrors",
     slug: "decorative-mirrors",
     image:
-      "https://images.unsplash.com/photo-1618220179428-22790b461013?auto=format&fit=crop&w=800&q=80",
+      "https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/collections/decorative-mirrors.jpg",
   },
   {
     title: "Sculptural Décor",
     slug: "sculptural-decor",
     image:
-      "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80",
+      "https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/products/sacred-geometry-3d-mandala.jpg",
   },
   {
     title: "New Arrivals",
     slug: "__new",
     image:
-      "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=800&q=80",
+      "https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/products/majestic-metallic-cnc-wall-panel.jpg",
   },
   {
     title: "Best Sellers",
     slug: "__best",
     image:
-      "https://images.unsplash.com/photo-1600566752355-35792bedcfea?auto=format&fit=crop&w=800&q=80",
+      "https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/products/royal-scented-luxury-candle-set.jpg",
   },
   {
     title: "Custom Designs",
     slug: "__custom",
     image:
-      "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=800&q=80",
+      "https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/collections/custom-designs.jpg",
   },
 ];
 
@@ -129,12 +129,12 @@ const STUDIO_STANDARDS = [
 
 /* ─── Instagram Images ─── */
 const INSTAGRAM_IMAGES = [
-  "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=400&q=80",
-  "https://images.unsplash.com/photo-1618220179428-22790b461013?auto=format&fit=crop&w=400&q=80",
-  "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=400&q=80",
-  "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=400&q=80",
-  "https://images.unsplash.com/photo-1600566752355-35792bedcfea?auto=format&fit=crop&w=400&q=80",
-  "https://images.unsplash.com/photo-1618219908412-a29a1bb7b86e?auto=format&fit=crop&w=400&q=80",
+  "https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/products/eternal-gilded-lotus-wall-art.jpg",
+  "https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/products/aura-silent-brushed-gold-wall-clock.jpg",
+  "https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/products/sacred-geometry-3d-mandala.jpg",
+  "https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/collections/canvas-art.jpg",
+  "https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/products/majestic-metallic-cnc-wall-panel.jpg",
+  "https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/collections/designer-decor.jpg",
 ];
 
 /* ═══════════════════════════════════════ MAIN COMPONENT ═══════════════════════════════════════ */
@@ -737,7 +737,7 @@ export default function ProductsClient() {
         {/* Background decorative image */}
         <div className="absolute inset-0 opacity-10">
           <Image
-            src="https://images.unsplash.com/photo-1618220179428-22790b461013?auto=format&fit=crop&w=1600&q=60"
+            src="https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/collections/custom-designs.jpg"
             alt=""
             fill
             className="object-cover"

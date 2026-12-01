@@ -50,18 +50,18 @@ const getCategoryImg = (slug: string, apiImg?: any) => {
 
   const s = slug.toLowerCase();
   if (s.includes("wall-art"))
-    return "https://images.unsplash.com/photo-1513542789411-b6a5d4f31634?auto=format&fit=crop&w=800&q=80";
+    return "https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/products/eternal-gilded-lotus-wall-art.jpg";
   if (s.includes("clock"))
-    return "https://images.unsplash.com/photo-1563861826100-9cb868fdbe1c?auto=format&fit=crop&w=800&q=80";
+    return "https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/products/aura-silent-brushed-gold-wall-clock.jpg";
   if (s.includes("layer"))
-    return "https://images.unsplash.com/photo-1578301978693-85fa9c0320b9?auto=format&fit=crop&w=800&q=80";
+    return "https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/products/sacred-geometry-3d-mandala.jpg";
   if (s.includes("gift"))
-    return "https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=800&q=80";
+    return "https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/products/royal-scented-luxury-candle-set.jpg";
   if (s.includes("mdf"))
-    return "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80";
+    return "https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/products/majestic-metallic-cnc-wall-panel.jpg";
   if (s.includes("door") || s.includes("grill"))
-    return "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=800&q=80";
-  return "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=800&q=80";
+    return "https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/products/imperial-rustproof-main-door-grill.jpg";
+  return "https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/collections/designer-decor.jpg";
 };
 
 export default function CategoriesSection() {

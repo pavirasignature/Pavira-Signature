@@ -50,7 +50,7 @@ const getProductGalleryImages = (product: any): string[] => {
   }
   if (urls.length === 0) {
     urls.push(
-      "https://images.unsplash.com/photo-1513542789411-b6a5d4f31634?auto=format&fit=crop&w=800&q=80"
+      "https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/products/eternal-gilded-lotus-wall-art.jpg"
     );
   }
   return urls;

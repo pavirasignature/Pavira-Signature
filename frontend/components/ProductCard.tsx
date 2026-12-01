@@ -62,12 +62,12 @@ const getProductImage = (product: Product) => {
   }
 
   const name = product.name.toLowerCase();
-  if (name.includes("lotus") || name.includes("wall art")) return "https://images.unsplash.com/photo-1513542789411-b6a5d4f31634?auto=format&fit=crop&w=400&q=80";
-  if (name.includes("clock")) return "https://images.unsplash.com/photo-1563861826100-9cb868fdbe1c?auto=format&fit=crop&w=400&q=80";
-  if (name.includes("mandala")) return "https://images.unsplash.com/photo-1578301978693-85fa9c0320b9?auto=format&fit=crop&w=400&q=80";
-  if (name.includes("candle") || name.includes("scented")) return "https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=400&q=80";
-  if (name.includes("panels") || name.includes("mdf")) return "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=400&q=80";
-  if (name.includes("grill") || name.includes("door")) return "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=400&q=80";
+  if (name.includes("lotus") || name.includes("wall art")) return "https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/products/eternal-gilded-lotus-wall-art.jpg";
+  if (name.includes("clock")) return "https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/products/aura-silent-brushed-gold-wall-clock.jpg";
+  if (name.includes("mandala")) return "https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/products/sacred-geometry-3d-mandala.jpg";
+  if (name.includes("candle") || name.includes("scented")) return "https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/products/royal-scented-luxury-candle-set.jpg";
+  if (name.includes("panels") || name.includes("panel") || name.includes("mdf")) return "https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/products/majestic-metallic-cnc-wall-panel.jpg";
+  if (name.includes("grill") || name.includes("door")) return "https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/products/imperial-rustproof-main-door-grill.jpg";
 
   return config.images.productPlaceholder;
 };

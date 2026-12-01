@@ -45,28 +45,28 @@ export default function HomeClient() {
       slug: "wall-clocks",
       desc: "Silent sweep, architectural timepieces",
       image:
-        "https://images.unsplash.com/photo-1563861826100-9cb868fdbe1c?auto=format&fit=crop&w=800&q=80",
+        "https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/products/aura-silent-brushed-gold-wall-clock.jpg",
     },
     {
       title: "Wall Art",
       slug: "wall-arts",
       desc: "Layered metal and precision-cut panels",
       image:
-        "https://images.unsplash.com/photo-1513542789411-b6a5d4f31634?auto=format&fit=crop&w=800&q=80",
+        "https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/products/eternal-gilded-lotus-wall-art.jpg",
     },
     {
       title: "Canvas",
       slug: "canvas",
       desc: "Textured mixed-media wall canvasses",
       image:
-        "https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?auto=format&fit=crop&w=800&q=80",
+        "https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/collections/canvas-art.jpg",
     },
     {
       title: "Designer Décor",
       slug: "designer-decor",
       desc: "Accent pieces and handcrafted accents",
       image:
-        "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80",
+        "https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/collections/designer-decor.jpg",
     },
   ];
 
@@ -137,7 +137,7 @@ export default function HomeClient() {
       desc: "Statement pieces making an immediate, memorable first impression.",
       link: "/products?category=designer-decor",
       image:
-        "https://images.unsplash.com/photo-1583847268964-b28dc8f51f92?auto=format&fit=crop&w=800&q=80",
+        "https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/collections/decorative-mirrors.jpg",
     },
   ];
 
