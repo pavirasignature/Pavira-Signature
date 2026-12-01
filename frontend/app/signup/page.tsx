@@ -129,8 +129,8 @@ export default function SignupPage() {
   return (
     <main className="min-h-screen w-full flex bg-background text-foreground selection:bg-accent selection:text-white">
       {/* Left Panel - Storytelling (Hidden on mobile) */}
-      <div className="hidden lg:flex w-[60%] relative overflow-hidden items-center justify-center bg-[#0C3A2E]">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(212,175,55,0.15)_0%,rgba(11,59,46,1)_100%)] z-0" />
+      <div className="hidden lg:flex w-[60%] relative overflow-hidden items-center justify-center bg-white">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(212,175,55,0.15)_0%,rgba(255,255,255,1)_100%)] z-0" />
 
         {/* Animated Mandala Background */}
         <motion.div
@@ -148,13 +148,13 @@ export default function SignupPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.2 }}
           >
-            <h1 className="text-5xl lg:text-6xl font-serif font-bold mb-6 text-[#F9F6F0] drop-shadow-lg">
+            <h1 className="text-5xl lg:text-6xl font-serif font-bold mb-6 text-[#1A1A1A]">
               Begin Your<br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#D4AF37] to-[#F9F6F0]">
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#D4AF37] to-[#1A1A1A]">
                 Artistic Journey
               </span>
             </h1>
-            <p className="text-xl text-[#F9F6F0]/80 leading-relaxed font-light">
+            <p className="text-xl text-[#1A1A1A]/75 leading-relaxed font-light">
               Join an exclusive community of connoisseurs. Discover curated pieces that transform ordinary spaces into extraordinary sanctuaries.
             </p>
           </motion.div>

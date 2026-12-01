@@ -121,16 +121,16 @@ export default function AboutClient() {
       </section>
 
       {/* 3. Manufacturing Process: From Raw Material to Signature Piece */}
-      <section className="py-24 bg-[#0C3A2E] text-white">
+      <section className="py-24 bg-white text-[#1A1A1A]">
         <div className="container mx-auto px-6 max-w-6xl">
           <div className="text-center mb-20 max-w-3xl mx-auto">
             <p className="text-xs uppercase tracking-[0.3em] text-[#D4AF37] font-semibold mb-3">
               Direct In-House Control
             </p>
-            <h2 className="text-3xl md:text-5xl font-brand mb-6 text-white">
+            <h2 className="text-3xl md:text-5xl font-brand mb-6 text-[#1A1A1A]">
               From Raw Material to Signature Piece
             </h2>
-            <p className="text-white/80 font-light text-base leading-relaxed">
+            <p className="text-[#1A1A1A]/75 font-light text-base leading-relaxed">
               By owning the full fabrication cycle in Ahmedabad, we eliminate
               middlemen and maintain uncompromising standards from raw stock to
               final crating.
@@ -141,16 +141,16 @@ export default function AboutClient() {
             {craftsmanshipSteps.map((step, index) => (
               <div
                 key={index}
-                className="p-8 bg-white/5 border border-white/10 flex flex-col justify-between backdrop-blur-sm"
+                className="p-8 bg-[#F9F6F0] border border-[#1A1A1A]/10 flex flex-col justify-between backdrop-blur-sm"
               >
                 <div>
                   <span className="text-3xl font-brand text-[#D4AF37] block mb-4">
                     {step.phase}
                   </span>
-                  <h3 className="text-xl font-medium text-white mb-3">
+                  <h3 className="text-xl font-medium text-[#1A1A1A] mb-3">
                     {step.title}
                   </h3>
-                  <p className="text-sm font-light text-white/70 leading-relaxed">
+                  <p className="text-sm font-light text-[#1A1A1A]/70 leading-relaxed">
                     {step.description}
                   </p>
                 </div>

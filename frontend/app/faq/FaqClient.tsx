@@ -74,19 +74,19 @@ export default function FaqClient() {
         </div>
 
         {/* Concierge CTA */}
-        <div className="mt-16 p-8 md:p-10 bg-[#0C3A2E] text-[#F9F6F0] text-center">
+        <div className="mt-16 p-8 md:p-10 bg-white text-[#1A1A1A] text-center border border-[#1A1A1A]/10">
           <p className="text-[11px] uppercase tracking-[0.28em] text-[#D4AF37] font-semibold mb-3">
             Personal Design Concierge
           </p>
           <h2 className="text-2xl md:text-3xl font-brand mb-3">
             Still Have Questions or Custom Sizing Needs?
           </h2>
-          <p className="text-sm text-[#F9F6F0]/75 font-light mb-7 max-w-xl mx-auto">
+          <p className="text-sm text-[#1A1A1A]/75 font-light mb-7 max-w-xl mx-auto">
             Reach our Ahmedabad studio team directly at care@pavirasignature.in or submit an inquiry for tailored finishes and dimensions.
           </p>
           <Link
             href="/contact"
-            className="inline-flex items-center gap-2 px-8 py-3.5 bg-[#D4AF37] text-[#1A1A1A] hover:bg-white transition-colors uppercase tracking-[0.2em] text-xs font-bold"
+            className="inline-flex items-center gap-2 px-8 py-3.5 bg-[#D4AF37] text-[#1A1A1A] hover:bg-[#D4AF37]/85 transition-colors uppercase tracking-[0.2em] text-xs font-bold"
           >
             <span>Contact Concierge</span>
             <ArrowRight size={14} />

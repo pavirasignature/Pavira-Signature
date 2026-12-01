@@ -138,7 +138,7 @@ export default function LoginPage() {
       <div className="min-h-screen flex flex-col lg:flex-row">
 
         {/* Left Panel — Brand Story (hidden on mobile) */}
-        <div className="hidden lg:flex w-1/2 relative overflow-hidden items-center justify-center bg-[#0C3A2E]">
+        <div className="hidden lg:flex w-1/2 relative overflow-hidden items-center justify-center bg-white">
           {/* Subtle texture overlay */}
           <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg width=\'60\' height=\'60\' viewBox=\'0 0 60 60\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cg fill=\'none\' fill-rule=\'evenodd\'%3E%3Cg fill=\'%23ffffff\' fill-opacity=\'1\'%3E%3Cpath d=\'M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z\'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")' }} />
           
@@ -149,17 +149,17 @@ export default function LoginPage() {
             <p className="text-xs uppercase tracking-[0.35em] text-[#D4AF37] font-semibold mb-6">
               Welcome to Pavira
             </p>
-            <h1 className="text-4xl xl:text-5xl font-brand text-[#F9F6F0] leading-[1.15] mb-8">
+            <h1 className="text-4xl xl:text-5xl font-brand text-[#1A1A1A] leading-[1.15] mb-8">
               Curated Décor for
               <br />
               Discerning Spaces
             </h1>
-            <p className="text-base text-[#F9F6F0]/60 font-light leading-relaxed mb-12">
+            <p className="text-base text-[#1A1A1A]/65 font-light leading-relaxed mb-12">
               Sign in to access your collections, track orders, and discover handcrafted statement pieces designed for modern Indian interiors.
             </p>
 
             {/* Trust indicators */}
-            <div className="flex flex-col gap-4 text-sm text-[#F9F6F0]/50 font-light">
+            <div className="flex flex-col gap-4 text-sm text-[#1A1A1A]/55 font-light">
               <div className="flex items-center gap-3">
                 <div className="w-1 h-1 bg-[#D4AF37]" />
                 <span>Secure checkout with 256-bit encryption</span>

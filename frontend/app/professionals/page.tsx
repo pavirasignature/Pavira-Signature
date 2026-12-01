@@ -64,7 +64,7 @@ export default function ProfessionalsPage() {
       <main className="bg-background text-foreground pt-24 min-h-screen">
         
         {/* Hero Section */}
-        <section className="py-24 md:py-32 bg-secondary text-secondary-foreground text-center px-6">
+        <section className="py-24 md:py-32 bg-white text-[#1A1A1A] text-center px-6 border-b border-[#1A1A1A]/10">
           <div className="max-w-4xl mx-auto">
             <p className="text-xs uppercase tracking-[0.3em] mb-6 font-semibold opacity-80">
               B2B Trade Program
@@ -77,7 +77,7 @@ export default function ProfessionalsPage() {
             </p>
             <Link 
               href="/contact?subject=Trade Catalogue Request"
-              className="inline-flex items-center gap-3 px-8 py-4 bg-[#D4AF37] text-[#1A1A1A] uppercase tracking-widest text-xs font-bold hover:bg-white transition-colors duration-300"
+              className="inline-flex items-center gap-3 px-8 py-4 bg-[#D4AF37] text-[#1A1A1A] uppercase tracking-widest text-xs font-bold hover:bg-[#D4AF37]/85 transition-colors duration-300"
             >
               Request Trade Catalogue
               <ArrowRight size={16} />

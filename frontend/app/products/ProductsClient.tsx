@@ -734,7 +734,7 @@ export default function ProductsClient() {
       </section>
 
       {/* ────────────────────────── §8 CUSTOM DESIGN CTA ────────────────────────── */}
-      <section className="relative py-24 md:py-32 bg-[#0C3A2E] overflow-hidden">
+      <section className="relative py-24 md:py-32 bg-white overflow-hidden">
         {/* Background decorative image */}
         <div className="absolute inset-0 opacity-10">
           <Image
@@ -749,10 +749,10 @@ export default function ProductsClient() {
           <p className="text-[10px] uppercase tracking-[0.4em] text-[#D4AF37] font-semibold mb-4">
             Bespoke Service
           </p>
-          <h2 className="text-3xl md:text-4xl lg:text-5xl font-serif text-white leading-tight mb-5">
+          <h2 className="text-3xl md:text-4xl lg:text-5xl font-serif text-[#1A1A1A] leading-tight mb-5">
             Make It Uniquely Yours.
           </h2>
-          <p className="text-sm md:text-base text-white/70 font-light leading-relaxed max-w-xl mx-auto mb-10">
+          <p className="text-sm md:text-base text-[#1A1A1A]/70 font-light leading-relaxed max-w-xl mx-auto mb-10">
             Looking for a specific size, finish or design? Work with our team to
             create a piece made specifically for your space.
           </p>
@@ -765,7 +765,7 @@ export default function ProductsClient() {
             </Link>
             <Link
               href="/contact"
-              className="border border-white/40 text-white px-8 py-3.5 text-[11px] uppercase tracking-widest font-semibold hover:bg-white/10 transition-colors"
+              className="border border-[#1A1A1A]/25 text-[#1A1A1A] px-8 py-3.5 text-[11px] uppercase tracking-widest font-semibold hover:bg-[#1A1A1A]/5 transition-colors"
             >
               Contact an Expert
             </Link>

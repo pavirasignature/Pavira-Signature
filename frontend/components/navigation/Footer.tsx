@@ -8,23 +8,23 @@ export default function Footer() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="bg-[#0C3A2E] text-[#F9F6F0] pt-20 pb-10 border-t border-white/10">
+    <footer className="bg-white text-[#1A1A1A] pt-20 pb-10 border-t border-[#1A1A1A]/10">
       <div className="container mx-auto px-6 max-w-7xl">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-12 mb-16">
           {/* Column 1: Brand */}
           <div className="lg:col-span-2 flex flex-col items-start max-w-sm">
             <Link href="/" className="flex flex-col mb-4">
-              <span className="text-2xl font-brand uppercase tracking-[0.15em] text-[#F9F6F0]">
+              <span className="text-2xl font-brand uppercase tracking-[0.15em] text-[#1A1A1A]">
                 Pavira Signature
               </span>
               <span className="text-xs uppercase tracking-[0.3em] font-light text-[#D4AF37] mt-1">
                 The Art of Luxury
               </span>
             </Link>
-            <p className="text-sm font-light text-[#F9F6F0]/80 leading-relaxed mb-6">
+            <p className="text-sm font-light text-[#1A1A1A]/75 leading-relaxed mb-6">
               Premium Wall Art · Wall Clocks · Canvas · Décor
             </p>
-            <p className="text-xs font-light text-[#F9F6F0]/70 leading-relaxed">
+            <p className="text-xs font-light text-[#1A1A1A]/70 leading-relaxed">
               Designed and precision-manufactured in Ahmedabad for modern Indian spaces.
             </p>
           </div>
@@ -34,7 +34,7 @@ export default function Footer() {
             <h4 className="text-xs uppercase tracking-[0.25em] font-semibold mb-6 text-[#D4AF37]">
               Explore
             </h4>
-            <ul className="space-y-3.5 text-sm font-light text-[#F9F6F0]/80">
+            <ul className="space-y-3.5 text-sm font-light text-[#1A1A1A]/75">
               <li>
                 <Link href="/products" className="hover:text-[#D4AF37] transition-colors">
                   Collections
@@ -68,7 +68,7 @@ export default function Footer() {
             <h4 className="text-xs uppercase tracking-[0.25em] font-semibold mb-6 text-[#D4AF37]">
               Customer Care
             </h4>
-            <ul className="space-y-3.5 text-sm font-light text-[#F9F6F0]/80">
+            <ul className="space-y-3.5 text-sm font-light text-[#1A1A1A]/75">
               <li>
                 <Link href="/shipping-policy" className="hover:text-[#D4AF37] transition-colors">
                   Shipping Policy
@@ -103,7 +103,7 @@ export default function Footer() {
               <h4 className="text-xs uppercase tracking-[0.25em] font-semibold mb-4 text-[#D4AF37]">
                 For Professionals
               </h4>
-              <ul className="space-y-3 text-sm font-light text-[#F9F6F0]/80">
+              <ul className="space-y-3 text-sm font-light text-[#1A1A1A]/75">
                 <li>
                   <Link href="/professionals" className="hover:text-[#D4AF37] transition-colors">
                     Architects & Interior Designers
@@ -121,7 +121,7 @@ export default function Footer() {
               <h4 className="text-xs uppercase tracking-[0.25em] font-semibold mb-3 text-[#D4AF37]">
                 Connect with Us
               </h4>
-              <div className="flex flex-col space-y-2.5 text-xs font-light text-[#F9F6F0]/80">
+              <div className="flex flex-col space-y-2.5 text-xs font-light text-[#1A1A1A]/75">
                 <a
                   href="mailto:care@pavirasignature.in"
                   className="flex items-center gap-2 hover:text-[#D4AF37] transition-colors"
@@ -162,7 +162,7 @@ export default function Footer() {
         </div>
 
         {/* Bottom Bar: Discreet Punit Creation Legal Line */}
-        <div className="pt-8 border-t border-white/10 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs font-light text-[#F9F6F0]/60">
+        <div className="pt-8 border-t border-[#1A1A1A]/10 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs font-light text-[#1A1A1A]/60">
           <p>© {currentYear} PAVIRA SIGNATURE. All rights reserved.</p>
           <p className="text-[11px] opacity-70">
             © {currentYear} PAVIRA SIGNATURE | A brand by Punit Creation

@@ -37,18 +37,18 @@ export default function VerifyEmailPage() {
 
   return (
     <main className="min-h-screen w-full flex bg-[#07241D] text-white">
-      <div className="hidden lg:flex w-[60%] relative overflow-hidden items-center justify-center bg-[#0C3A2E]">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(212,175,55,0.15)_0%,rgba(11,59,46,1)_100%)] z-0" />
+      <div className="hidden lg:flex w-[60%] relative overflow-hidden items-center justify-center bg-white">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(212,175,55,0.15)_0%,rgba(255,255,255,1)_100%)] z-0" />
         <motion.div animate={{ rotate: 360 }} transition={{ duration: 120, repeat: Infinity, ease: "linear" }} className="absolute w-[150%] h-[150%] opacity-20 pointer-events-none z-0">
           <PremiumMandala />
         </motion.div>
         <div className="relative z-10 p-20 max-w-2xl text-center">
           <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.2 }}>
-            <h1 className="text-5xl lg:text-6xl font-serif font-bold mb-6 text-[#F9F6F0] drop-shadow-lg">
+            <h1 className="text-5xl lg:text-6xl font-serif font-bold mb-6 text-[#1A1A1A]">
               Unlock Your<br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#D4AF37] to-[#F9F6F0]">Exclusive Access</span>
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#D4AF37] to-[#1A1A1A]">Exclusive Access</span>
             </h1>
-            <p className="text-xl text-[#F9F6F0]/80 leading-relaxed font-light">One last step to join our community of connoisseurs.</p>
+            <p className="text-xl text-[#1A1A1A]/75 leading-relaxed font-light">One last step to join our community of connoisseurs.</p>
           </motion.div>
         </div>
       </div>

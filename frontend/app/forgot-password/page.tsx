@@ -77,7 +77,7 @@ export default function ForgotPasswordPage() {
       <div className="fixed top-0 left-0 right-0 z-50 px-6 md:px-10 py-5 flex items-center justify-between pointer-events-none">
         <Link
           href="/login"
-          className="pointer-events-auto inline-flex items-center gap-2 text-xs uppercase tracking-[0.2em] font-semibold text-[#0C3A2E] lg:text-[#F9F6F0] hover:text-[#D4AF37] transition-colors"
+          className="pointer-events-auto inline-flex items-center gap-2 text-xs uppercase tracking-[0.2em] font-semibold text-[#0C3A2E] hover:text-[#D4AF37] transition-colors"
         >
           <ArrowLeft size={14} />
           <span>Back to Sign In</span>
@@ -93,7 +93,7 @@ export default function ForgotPasswordPage() {
       {/* Split Editorial Layout */}
       <div className="min-h-screen flex flex-col lg:flex-row">
         {/* Left Panel — Brand Story & Security Assurances */}
-        <div className="hidden lg:flex w-1/2 relative overflow-hidden items-center justify-center bg-[#0C3A2E]">
+        <div className="hidden lg:flex w-1/2 relative overflow-hidden items-center justify-center bg-white">
           <div
             className="absolute inset-0 opacity-[0.03]"
             style={{
@@ -108,16 +108,16 @@ export default function ForgotPasswordPage() {
             <p className="text-xs uppercase tracking-[0.35em] text-[#D4AF37] font-semibold mb-6">
               Account Security
             </p>
-            <h1 className="text-4xl xl:text-5xl font-brand text-[#F9F6F0] leading-[1.15] mb-8">
+            <h1 className="text-4xl xl:text-5xl font-brand text-[#1A1A1A] leading-[1.15] mb-8">
               Effortless Access
               <br />
               Restoration
             </h1>
-            <p className="text-base text-[#F9F6F0]/65 font-light leading-relaxed mb-12">
+            <p className="text-base text-[#1A1A1A]/65 font-light leading-relaxed mb-12">
               Verify your registered email address to receive an encrypted, single-use link to restore access to your saved collections and orders.
             </p>
 
-            <div className="flex flex-col gap-4 text-sm text-[#F9F6F0]/55 font-light">
+            <div className="flex flex-col gap-4 text-sm text-[#1A1A1A]/55 font-light">
               <div className="flex items-center gap-3">
                 <div className="w-1 h-1 bg-[#D4AF37]" />
                 <span>Encrypted, single-use credential reset links</span>

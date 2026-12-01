@@ -418,16 +418,16 @@ export default function HomeClient() {
       </section>
 
       {/* 5. FROM RAW MATERIAL TO SIGNATURE PIECE (Manufacturing Process) */}
-      <section className="py-24 bg-[#0C3A2E] text-white">
+      <section className="py-24 bg-white text-[#1A1A1A]">
         <div className="container mx-auto px-6 max-w-6xl">
           <div className="text-center mb-20 max-w-3xl mx-auto">
             <p className="text-xs uppercase tracking-[0.3em] text-[#D4AF37] font-semibold mb-3">
               Craftsmanship & Engineering
             </p>
-            <h2 className="text-3xl md:text-5xl font-brand mb-6 text-white">
+            <h2 className="text-3xl md:text-5xl font-brand mb-6 text-[#1A1A1A]">
               From Raw Material to Signature Piece
             </h2>
-            <p className="text-white/80 font-light text-base leading-relaxed">
+            <p className="text-[#1A1A1A]/75 font-light text-base leading-relaxed">
               Every Pavira piece is designed, cut, finished, and packaged inside
               our Ahmedabad workshop. We control the entire process from first
               cut to final dispatch.
@@ -438,16 +438,16 @@ export default function HomeClient() {
             {manufacturingSteps.map((step, idx) => (
               <div
                 key={idx}
-                className="p-8 bg-white/5 border border-white/10 flex flex-col justify-between backdrop-blur-sm"
+                className="p-8 bg-[#F9F6F0] border border-[#1A1A1A]/10 flex flex-col justify-between backdrop-blur-sm"
               >
                 <div>
                   <span className="text-3xl font-brand text-[#D4AF37] block mb-4">
                     {step.num}
                   </span>
-                  <h3 className="text-xl font-medium text-white mb-3">
+                  <h3 className="text-xl font-medium text-[#1A1A1A] mb-3">
                     {step.title}
                   </h3>
-                  <p className="text-sm font-light text-white/70 leading-relaxed">
+                  <p className="text-sm font-light text-[#1A1A1A]/70 leading-relaxed">
                     {step.desc}
                   </p>
                 </div>
@@ -627,15 +627,15 @@ export default function HomeClient() {
       </section>
 
       {/* 10. PAVIRA FOR DESIGN PROFESSIONALS (B2B Trade Section) */}
-      <section className="py-24 bg-[#0C3A2E] text-white">
+      <section className="py-24 bg-white text-[#1A1A1A]">
         <div className="container mx-auto px-6 max-w-5xl text-center">
           <p className="text-xs uppercase tracking-[0.35em] text-[#D4AF37] font-semibold mb-4">
             B2B Trade Program
           </p>
-          <h2 className="text-3xl md:text-5xl font-brand mb-6 text-white">
+          <h2 className="text-3xl md:text-5xl font-brand mb-6 text-[#1A1A1A]">
             Pavira for Design Professionals
           </h2>
-          <p className="text-base text-white/80 font-light max-w-2xl mx-auto leading-relaxed mb-10">
+          <p className="text-base text-[#1A1A1A]/75 font-light max-w-2xl mx-auto leading-relaxed mb-10">
             We partner with architects, interior designers, and hospitality
             developers to deliver statement wall art for high-end residences,
             luxury hotels, and commercial developments.
@@ -651,13 +651,13 @@ export default function HomeClient() {
             ].map((benefit, i) => (
               <div
                 key={i}
-                className="p-4 bg-white/5 border border-white/10 flex flex-col items-center text-center"
+                className="p-4 bg-[#F9F6F0] border border-[#1A1A1A]/10 flex flex-col items-center text-center"
               >
                 <CheckCircle2
                   size={18}
                   className="text-[#D4AF37] mb-2 shrink-0"
                 />
-                <span className="text-xs text-white/90 font-medium">
+                <span className="text-xs text-[#1A1A1A]/85 font-medium">
                   {benefit}
                 </span>
               </div>
@@ -666,7 +666,7 @@ export default function HomeClient() {
 
           <Link
             href="/professionals"
-            className="inline-flex items-center gap-3 bg-[#D4AF37] text-[#1A1A1A] hover:bg-white px-9 py-4 uppercase tracking-[0.2em] text-xs font-bold transition-all shadow-lg"
+            className="inline-flex items-center gap-3 bg-[#D4AF37] text-[#1A1A1A] hover:bg-[#D4AF37]/85 px-9 py-4 uppercase tracking-[0.2em] text-xs font-bold transition-all shadow-lg"
           >
             <span>REQUEST TRADE CATALOGUE</span>
             <ArrowRight size={15} />
