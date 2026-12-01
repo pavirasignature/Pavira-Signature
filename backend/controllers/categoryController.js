@@ -1,12 +1,15 @@
 const Category = require("../models/Category");
+const { getCache, setCache, clearCache } = require("../utils/cache");
 
 let categoriesCache = {
   data: null,
   expiry: 0
 };
 
-const clearCategoriesCache = () => {
+const clearCategoriesCache = async () => {
   categoriesCache = { data: null, expiry: 0 };
+  await clearCache("categories:*");
+  await clearCache("products:*");
 };
 
 // @desc    Get all categories
@@ -19,6 +22,14 @@ exports.getCategories = async (req, res, next) => {
       "Cache-Control",
       "public, max-age=60, s-maxage=60, stale-while-revalidate=600"
     );
+
+    const redisCached = await getCache("categories:all");
+    if (redisCached && Array.isArray(redisCached)) {
+      return res.status(200).json({
+        success: true,
+        data: redisCached,
+      });
+    }
 
     const now = Date.now();
     if (categoriesCache.data && categoriesCache.expiry > now) {
@@ -37,6 +48,7 @@ exports.getCategories = async (req, res, next) => {
       data: categories,
       expiry: now + 60000, // 60 seconds
     };
+    await setCache("categories:all", categories, 300);
 
     res.status(200).json({
       success: true,
@@ -76,6 +88,15 @@ exports.getCategories = async (req, res, next) => {
 // @access  Public
 exports.getCategory = async (req, res, next) => {
   try {
+    const cacheKey = `categories:item:${req.params.id}`;
+    const cached = await getCache(cacheKey);
+    if (cached) {
+      return res.status(200).json({
+        success: true,
+        data: cached,
+      });
+    }
+
     const category = await Category.findById(req.params.id);
 
     if (!category) {
@@ -84,6 +105,8 @@ exports.getCategory = async (req, res, next) => {
         message: "Category not found",
       });
     }
+
+    await setCache(cacheKey, category, 300);
 
     res.status(200).json({
       success: true,
@@ -100,7 +123,7 @@ exports.getCategory = async (req, res, next) => {
 exports.createCategory = async (req, res, next) => {
   try {
     const category = await Category.create(req.body);
-    clearCategoriesCache();
+    await clearCategoriesCache();
 
     res.status(201).json({
       success: true,
@@ -129,7 +152,7 @@ exports.updateCategory = async (req, res, next) => {
       new: true,
       runValidators: true,
     });
-    clearCategoriesCache();
+    await clearCategoriesCache();
 
     res.status(200).json({
       success: true,
@@ -155,7 +178,7 @@ exports.deleteCategory = async (req, res, next) => {
     }
 
     await Category.findByIdAndDelete(req.params.id);
-    clearCategoriesCache();
+    await clearCategoriesCache();
 
     res.status(200).json({
       success: true,

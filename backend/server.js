@@ -310,8 +310,9 @@ app.use(hpp());
 // Serve static files from uploads directory
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
-// Database connection
+// Database & Cache connections
 const { supabase } = require("./utils/supabase");
+const { pingCache } = require("./utils/cache");
 
 // Ensure Supabase storage bucket exists
 const ensureUploadBucket = async () => {
@@ -364,12 +365,15 @@ app.use("/api/cart", cartRoutes);
 // Health check route
 app.get("/api/health", async (req, res) => {
   try {
-    const { error } = await supabase.from("categories").select("id", { count: "exact", head: true });
+    const [{ error }, cacheHealth] = await Promise.all([
+      supabase.from("categories").select("id", { count: "exact", head: true }),
+      pingCache(),
+    ]);
     if (error) {
       logger.error("Health check database error", { error: error.message });
-      return res.status(500).json({ status: "error", message: "Database connection failed" });
+      return res.status(500).json({ status: "error", message: "Database connection failed", cache: cacheHealth });
     }
-    res.json({ status: "ok", message: "Server and database are running" });
+    res.json({ status: "ok", message: "Server and database are running", cache: cacheHealth });
   } catch (err) {
     logger.error("Health check exception", { error: err.message });
     res.status(500).json({ status: "error", message: "Health check failed" });

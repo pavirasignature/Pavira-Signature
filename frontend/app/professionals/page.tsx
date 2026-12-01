@@ -12,8 +12,55 @@ export const metadata: Metadata = {
 };
 
 export default function ProfessionalsPage() {
+  const tradeServiceSchema = {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    name: "Pavira Signature Architectural & Interior Trade Program",
+    serviceType: "Bespoke Wall Decor Manufacturing & Architectural Commissions",
+    provider: {
+      "@type": "Organization",
+      "@id": "https://pavirasignature.in/#organization",
+      name: "Pavira Signature",
+      email: "care@pavirasignature.in",
+    },
+    areaServed: "IN",
+    description:
+      "Bespoke wall art, 3D CNC panels, silent architectural clocks, and main door grills fabricated up to 240 cm single-panel or multi-panel triptychs with trade pricing for architects, interior designers, and hospitality projects.",
+  };
+
+  const tradeFaqSchema = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: [
+      {
+        "@type": "Question",
+        name: "Can Pavira Signature fabricate custom wall art sizes for commercial or architectural projects?",
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: "Yes. Through our Ahmedabad studio, we fabricate bespoke dimensions up to 240 cm single panel or multi-panel gallery triptychs with customized metallic, champagne gold, charcoal, or walnut finishes.",
+        },
+      },
+      {
+        "@type": "Question",
+        name: "How do interior designers and architects apply for B2B trade pricing?",
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: "Architects, interior designers, and hospitality developers can apply by emailing care@pavirasignature.in with their firm details, portfolio link, and GST certificate if applicable.",
+        },
+      },
+    ],
+  };
+
   return (
     <PublicLayout>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(tradeServiceSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(tradeFaqSchema) }}
+      />
       <main className="bg-background text-foreground pt-24 min-h-screen">
         
         {/* Hero Section */}

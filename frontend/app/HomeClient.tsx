@@ -6,6 +6,7 @@ import Image from "next/image";
 import { productService, featuredProductService } from "@/lib/services";
 import ProductCard, { ProductSkeleton } from "@/components/ProductCard";
 import QuickViewModal from "@/components/QuickViewModal";
+import { HOME_AEO_FAQS } from "@/lib/aeoFaqData";
 import {
   ArrowRight,
   CheckCircle2,
@@ -585,6 +586,45 @@ export default function HomeClient() {
       </section>
 
 
+
+      {/* 9. DIRECT ANSWERS / FREQUENTLY ASKED (AEO & GEO) */}
+      <section className="py-20 bg-[#F2EFE9] border-t border-border/60">
+        <div className="container mx-auto px-6 max-w-5xl">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12 border-b border-border/60 pb-6">
+            <div>
+              <p className="text-xs uppercase tracking-[0.25em] text-[#D4AF37] font-semibold mb-2">
+                Studio Guide &amp; Answers
+              </p>
+              <h2 className="text-3xl md:text-4xl font-brand text-[#1A1A1A]">
+                Frequently Asked Questions
+              </h2>
+            </div>
+            <Link
+              href="/faq"
+              className="inline-flex items-center gap-2 text-xs uppercase tracking-widest font-semibold text-[#0C3A2E] hover:text-[#D4AF37] transition-colors"
+            >
+              <span>View All Answers</span>
+              <ArrowRight size={14} />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {HOME_AEO_FAQS.map((item, idx) => (
+              <article
+                key={idx}
+                className="bg-white border border-border/70 p-7 flex flex-col justify-between"
+              >
+                <h3 className="text-lg font-serif font-medium text-[#1A1A1A] mb-3 leading-snug">
+                  {item.question}
+                </h3>
+                <p className="text-sm text-muted-foreground font-light leading-relaxed">
+                  {item.answer}
+                </p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
 
       {/* 10. PAVIRA FOR DESIGN PROFESSIONALS (B2B Trade Section) */}
       <section className="py-24 bg-[#0C3A2E] text-white">

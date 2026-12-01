@@ -1,6 +1,7 @@
 import { Metadata } from "next";
 import FaqClient from "./FaqClient";
 import PublicLayout from "@/components/layout/PublicLayout";
+import { FULL_AEO_FAQS } from "@/lib/aeoFaqData";
 
 export const metadata: Metadata = {
   title: "Frequently Asked Questions | Pavira Signature",
@@ -30,40 +31,14 @@ export default function FAQPage() {
   const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: [
-      {
-        "@type": "Question",
-        name: "What makes Pavira Signature art pieces unique?",
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: "Every piece is meticulously handcrafted by master artisans using premium sustainable materials, blending sacred geometry with modern luxury aesthetics.",
-        },
+    mainEntity: FULL_AEO_FAQS.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: item.answer,
       },
-      {
-        "@type": "Question",
-        name: "Do you offer international shipping?",
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: "Yes, we ship globally with gallery-grade secure crating and packaging. Shipping costs and delivery times vary by destination.",
-        },
-      },
-      {
-        "@type": "Question",
-        name: "Can I commission a custom piece or bespoke dimensions?",
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: "Absolutely. We offer tailored bespoke commission services to adapt dimensions, wood stains, and metallic finishes to your space.",
-        },
-      },
-      {
-        "@type": "Question",
-        name: "What is your return and exchange policy?",
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: "We accept returns within 14 days of delivery for standard items in their original condition. Custom commissioned pieces are final sale and non-refundable.",
-        },
-      },
-    ],
+    })),
   };
 
   const breadcrumbSchema = {

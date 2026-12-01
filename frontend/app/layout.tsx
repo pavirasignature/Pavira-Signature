@@ -89,27 +89,52 @@ export default function RootLayout({
           type="font/woff2"
           crossOrigin="anonymous"
         />
+        <link
+          rel="alternate"
+          type="text/markdown"
+          href="/llms.txt"
+          title="Pavira Signature AI Knowledge Summary"
+        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
             __html: JSON.stringify({
               "@context": "https://schema.org",
-              "@type": "Organization",
+              "@type": ["Organization", "HomeGoodsStore"],
+              "@id": "https://pavirasignature.in/#organization",
               name: "Pavira Signature",
+              legalName: "Punit Creation",
               url: "https://pavirasignature.in",
               logo: "https://pavirasignature.in/logo.png",
-              description: "Contemporary wall decor designed and crafted in Ahmedabad - statement clocks, metal wall art, canvas, and designer decor pieces.",
+              image: "https://pavirasignature.in/logo.png",
+              description: "Luxury handcrafted architectural wall decor designed and manufactured in-house in Ahmedabad, India — silent sweep wall clocks, layered metal wall art, 9-layer 3D birch mandalas, CNC-carved panels, luxury scented candles, and bespoke main door grills.",
               email: "care@pavirasignature.in",
+              telephone: "+91-84878-16296",
+              priceRange: "₹1,499 - ₹25,000+",
+              currenciesAccepted: "INR",
+              areaServed: {
+                "@type": "Country",
+                name: "India",
+              },
+              knowsAbout: [
+                "Architectural Wall Decor",
+                "Brushed Gold Metal Wall Art",
+                "Silent Sweep Wall Clocks",
+                "3D Layered Birch Wood Mandalas",
+                "CNC Carved 3D MDF Wall Panels",
+                "Bespoke Hospitality & Commercial Wall Art",
+              ],
               contactPoint: {
                 "@type": "ContactPoint",
                 telephone: "+91-84878-16296",
+                email: "care@pavirasignature.in",
                 contactType: "Customer Support",
                 areaServed: "IN",
-                availableLanguage: ["en", "hi"],
+                availableLanguage: ["en", "hi", "gu"],
               },
               address: {
                 "@type": "PostalAddress",
-                streetAddress: "A-47, Nilkanth Arcade Estate",
+                streetAddress: "A-47, Nilkanth Arcade Estate, Kathwada",
                 addressLocality: "Ahmedabad",
                 addressRegion: "Gujarat",
                 postalCode: "382430",

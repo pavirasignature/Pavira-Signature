@@ -193,7 +193,17 @@ exports.getProducts = async (req, res) => {
  */
 exports.getProduct = async (req, res) => {
   try {
+    res.setHeader(
+      "Cache-Control",
+      "public, max-age=60, s-maxage=60, stale-while-revalidate=300"
+    );
+
     const { id } = req.params;
+    const cacheKey = `products:single:${String(id).trim().toLowerCase()}`;
+    const cachedProduct = await getCache(cacheKey);
+    if (cachedProduct) {
+      return sendSuccess(res, 200, cachedProduct, "Product fetched successfully (cached)");
+    }
 
     let query = supabase.from("products").select("*");
 
@@ -224,6 +234,8 @@ exports.getProduct = async (req, res) => {
         product.category = category;
       }
     }
+
+    await setCache(cacheKey, product, 300);
 
     return sendSuccess(res, 200, product, "Product fetched successfully");
   } catch (error) {

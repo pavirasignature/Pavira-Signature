@@ -179,25 +179,82 @@ export default async function ProductDetailPage({
     Number(product.numReviews || 0);
   const realRating = Number(product.rating || 0);
 
+  const categoryName =
+    typeof product.category === "object" && product.category?.name
+      ? product.category.name
+      : typeof product.category === "string"
+      ? product.category
+      : "Home Decor";
+
+  const priceNum = Number(product.price || 0);
+  const shippingCost = priceNum >= 999 ? 0 : 99;
+
   const jsonLd: Record<string, any> = {
     "@context": "https://schema.org",
     "@type": "Product",
+    "@id": `${url}#product`,
+    sku: product.slug || product.id,
     name: product.name,
+    category: categoryName,
     description: product.description,
     image: validImages.length > 0 ? validImages : primaryImageUrl,
+    countryOfOrigin: "IN",
     brand: {
       "@type": "Brand",
+      name: "Pavira Signature",
+    },
+    manufacturer: {
+      "@type": "Organization",
+      "@id": "https://pavirasignature.in/#organization",
       name: "Pavira Signature",
     },
     offers: {
       "@type": "Offer",
       url: url,
       priceCurrency: "INR",
-      price: product.price || 0,
+      price: priceNum,
       availability:
         (product.stock || 0) > 0
           ? "https://schema.org/InStock"
           : "https://schema.org/OutOfStock",
+      seller: {
+        "@type": "Organization",
+        name: "Pavira Signature",
+      },
+      shippingDetails: {
+        "@type": "OfferShippingDetails",
+        shippingRate: {
+          "@type": "MonetaryAmount",
+          value: shippingCost,
+          currency: "INR",
+        },
+        shippingDestination: {
+          "@type": "DefinedRegion",
+          addressCountry: "IN",
+        },
+        deliveryTime: {
+          "@type": "ShippingDeliveryTime",
+          handlingTime: {
+            "@type": "QuantitativeValue",
+            minValue: 1,
+            maxValue: 3,
+            unitCode: "DAY",
+          },
+          transitTime: {
+            "@type": "QuantitativeValue",
+            minValue: 5,
+            maxValue: 7,
+            unitCode: "DAY",
+          },
+        },
+      },
+      hasMerchantReturnPolicy: {
+        "@type": "MerchantReturnPolicy",
+        applicableCountry: "IN",
+        returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+        merchantReturnDays: 14,
+        returnMethod: "https://schema.org/ReturnByMail",
+      },
     },
   };
 
@@ -208,6 +265,41 @@ export default async function ProductDetailPage({
       reviewCount: realReviewCount,
     };
   }
+
+  const productFaqJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: [
+      {
+        "@type": "Question",
+        name: `What is the price and shipping cost for ${product.name}?`,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: `${product.name} is priced at ₹${priceNum.toLocaleString("en-IN")} INR. ${
+            priceNum >= 999
+              ? "It qualifies for complimentary Pan-India insured shipping (₹0)."
+              : "Pan-India shipping is ₹99 (or free when your order total reaches ₹999+)."
+          } Estimated delivery across India is 7–10 business days.`,
+        },
+      },
+      {
+        "@type": "Question",
+        name: `Where is ${product.name} crafted and how should it be cared for?`,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: `${product.name} is designed and crafted in-house at Pavira Signature's Ahmedabad studio. Dust gently with a dry microfiber cloth and avoid abrasive or solvent cleaners.`,
+        },
+      },
+      {
+        "@type": "Question",
+        name: `Can ${product.name} be requested in custom dimensions?`,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: "Yes. Custom dimensions up to 240 cm and bespoke finish consultations are available through our Ahmedabad studio via care@pavirasignature.in or the Trade Program (/professionals).",
+        },
+      },
+    ],
+  };
 
   const breadcrumbJsonLd = {
     "@context": "https://schema.org",
@@ -239,6 +331,10 @@ export default async function ProductDetailPage({
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(productFaqJsonLd) }}
       />
       <script
         type="application/ld+json"
