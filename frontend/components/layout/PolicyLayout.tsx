@@ -1,6 +1,5 @@
 import React from "react";
 import Link from "next/link";
-import { Mail, Phone, MapPin, Clock, ArrowRight } from "lucide-react";
 import PublicLayout from "@/components/layout/PublicLayout";
 
 export interface PolicyTocItem {
@@ -112,7 +111,7 @@ export default function PolicyLayout({
         {/* Two-Column Editorial Reading Grid */}
         <div className="container mx-auto px-6 max-w-6xl pt-12 md:pt-16">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-            {/* Left Sticky Navigation & Concierge Support */}
+            {/* Left Sticky Navigation */}
             <aside className="lg:col-span-4 space-y-6 lg:sticky lg:top-28">
               <div className="bg-white border border-[#1A1A1A]/10 p-6">
                 <p className="text-[10px] uppercase tracking-[0.25em] text-[#D4AF37] font-semibold mb-4">
@@ -130,45 +129,6 @@ export default function PolicyLayout({
                     </li>
                   ))}
                 </ul>
-              </div>
-
-              <div className="bg-[#0C3A2E] text-[#F9F6F0] p-6 space-y-4">
-                <p className="text-[10px] uppercase tracking-[0.25em] text-[#D4AF37] font-semibold">
-                  Studio Support &amp; Queries
-                </p>
-                <div className="space-y-3 text-xs text-[#F9F6F0]/85 font-light">
-                  <a
-                    href="mailto:care@pavirasignature.in"
-                    className="flex items-center gap-2.5 hover:text-[#D4AF37] transition-colors"
-                  >
-                    <Mail size={14} className="text-[#D4AF37] shrink-0" />
-                    <span>care@pavirasignature.in</span>
-                  </a>
-                  <a
-                    href="https://wa.me/918487816296"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-2.5 hover:text-[#D4AF37] transition-colors"
-                  >
-                    <Phone size={14} className="text-[#D4AF37] shrink-0" />
-                    <span>+91 84878 16296 (WhatsApp / Call)</span>
-                  </a>
-                  <div className="flex items-start gap-2.5">
-                    <MapPin size={14} className="text-[#D4AF37] shrink-0 mt-0.5" />
-                    <span>A-47, Nilkanth Arcade Estate, Kathwada, Ahmedabad, Gujarat 382430</span>
-                  </div>
-                  <div className="flex items-center gap-2.5">
-                    <Clock size={14} className="text-[#D4AF37] shrink-0" />
-                    <span>Mon – Sat, 10:00 AM – 6:00 PM IST</span>
-                  </div>
-                </div>
-                <Link
-                  href="/contact"
-                  className="mt-2 inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.2em] font-semibold text-[#D4AF37] hover:text-white transition-colors pt-2 border-t border-white/10 w-full"
-                >
-                  <span>Contact Studio Desk</span>
-                  <ArrowRight size={13} />
-                </Link>
               </div>
             </aside>
 
