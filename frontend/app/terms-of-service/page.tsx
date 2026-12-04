@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import Header from "@/components/navigation/Header";
-import Footer from "@/components/navigation/Footer";
+import PolicyLayout from "@/components/layout/PolicyLayout";
 
 export const metadata: Metadata = {
   title: "Terms of Service | Pavira Signature",
@@ -17,173 +16,183 @@ export const metadata: Metadata = {
   },
 };
 
+const TOC = [
+  { id: "store-terms", label: "Section 1 – Online Store Terms" },
+  { id: "general-conditions", label: "Section 2–4 – Conditions, Accuracy & Pricing" },
+  { id: "products-billing", label: "Section 5–6 – Products & Order Accuracy" },
+  { id: "third-party-tools", label: "Section 7–9 – Third Parties, Feedback & Privacy" },
+  { id: "errors-prohibited", label: "Section 10–11 – Errors & Prohibited Uses" },
+  { id: "installation-disclaimer", label: "Section 12 – Liability & Wall Installation" },
+  { id: "legal-governance", label: "Section 13–17 – Indemnification & Governing Law" },
+  { id: "changes-contact", label: "Section 18–19 – Updates & Contact" },
+];
+
 export default function TermsOfServicePage() {
   return (
-    <div className="min-h-screen flex flex-col bg-[#07241D] text-[#F9F6F0] relative overflow-hidden">
-      {/* Background Gradient */}
-      <div className="fixed inset-0 bg-[radial-gradient(circle_at_center,rgba(212,175,55,0.1)_0%,rgba(11,59,46,1)_100%)] z-0 pointer-events-none" />
-      <Header />
-      <main className="flex-grow pt-32 pb-24 relative z-10">
-        <div className="container mx-auto px-6 max-w-4xl">
-          <h1 className="text-4xl md:text-5xl font-serif text-transparent bg-clip-text bg-gradient-to-r from-[#F9F6F0] via-[#D4AF37] to-[#F9F6F0] mb-4 text-center">
-            Terms of Service
-          </h1>
-          <p className="text-center text-[#D4AF37]/80 text-sm tracking-widest uppercase mb-12">
-            Pavira Signature — The Art of Luxury
+    <PolicyLayout
+      activePath="/terms-of-service"
+      eyebrow="Legal Terms & Conditions"
+      title="Terms of Service"
+      subtitle="Terms governing access to pavirasignature.in, product commissions, installation responsibility, and purchases from Pavira Signature (Punit Creation)."
+      toc={TOC}
+    >
+      <div className="space-y-4">
+        <p>
+          This website is operated by <strong className="font-semibold text-[#0C3A2E]">Pavira Signature</strong> (a brand by Punit Creation). Throughout the site, the terms &quot;we&quot;, &quot;us&quot;, and &quot;our&quot; refer to Pavira Signature. Pavira Signature offers this website, including all information, tools, products, and services available from this site to you conditioned upon your acceptance of all terms, conditions, policies, and notices stated here.
+        </p>
+        <p>
+          By visiting our website or purchasing from us, you engage in our Service and agree to be bound by these Terms of Service (&quot;Terms&quot;), together with our Privacy, Shipping, and Return Policies referenced herein.
+        </p>
+      </div>
+
+      <section id="store-terms" className="scroll-mt-28 pt-6 border-t border-[#1A1A1A]/10 space-y-3">
+        <h2 className="text-2xl font-brand text-[#1A1A1A]">Section 1 — Online Store Terms</h2>
+        <p>
+          By agreeing to these Terms of Service, you confirm that you have reached the legal age of majority in your jurisdiction. You may not use our products or storefront for any illegal or unauthorized purpose, nor violate any applicable laws while accessing our services.
+        </p>
+      </section>
+
+      <section id="general-conditions" className="scroll-mt-28 pt-6 border-t border-[#1A1A1A]/10 space-y-6">
+        <div>
+          <h2 className="text-2xl font-brand text-[#1A1A1A] mb-2">Section 2 — General Conditions &amp; Intellectual Property</h2>
+          <p>
+            We reserve the right to refuse service to anyone for any lawful reason. You agree not to reproduce, duplicate, copy, sell, resell, or exploit any part of our website, original product designs, photography, descriptions, or branding without express written permission from Pavira Signature.
           </p>
-
-          <div className="bg-[#112F24]/70 border border-[#D4AF37]/15 rounded-3xl p-8 md:p-12 backdrop-blur-2xl shadow-2xl space-y-8 font-light leading-relaxed text-[#F9F6F0]/90">
-            <p>
-              This website is operated by <strong className="text-[#D4AF37]">Pavira Signature</strong>. Throughout the site, the terms &quot;we&quot;, &quot;us&quot;, and &quot;our&quot; refer to Pavira Signature. Pavira Signature offers this website, including all information, tools, products, and services available from this site to you, the user, conditioned upon your acceptance of all terms, conditions, policies, and notices stated here.
-            </p>
-            <p>
-              By visiting our website and/or purchasing something from us, you engage in our &quot;Service&quot; and agree to be bound by the following terms and conditions (&quot;Terms of Service&quot;, &quot;Terms&quot;), including those additional terms, conditions, and policies referenced herein and/or available by hyperlink.
-            </p>
-
-            <hr className="border-[#D4AF37]/20" />
-
-            <div>
-              <h2 className="text-xl font-serif text-[#D4AF37] mb-2">SECTION 1 - ONLINE STORE TERMS</h2>
-              <p>
-                By agreeing to these Terms of Service, you confirm that you are at least the age of majority in your state or province of residence. You may not use our products for any illegal or unauthorized purpose. You must not violate any laws in your jurisdiction while using our website or services.
-              </p>
-            </div>
-
-            <div>
-              <h2 className="text-xl font-serif text-[#D4AF37] mb-2">SECTION 2 - GENERAL CONDITIONS</h2>
-              <p>
-                We reserve the right to refuse service to anyone for any reason at any time. You agree not to reproduce, duplicate, copy, sell, resell, or exploit any part of our website, service, product images, product content, designs, or branding without written permission from us.
-              </p>
-            </div>
-
-            <div>
-              <h2 className="text-xl font-serif text-[#D4AF37] mb-2">SECTION 3 - ACCURACY & TIMELINESS OF INFORMATION</h2>
-              <p>
-                We try our best to provide accurate and updated information on our website. However, we are not responsible if information made available on this website is not accurate, complete, or current. Any reliance on the material on this website is at your own risk.
-              </p>
-            </div>
-
-            <div>
-              <h2 className="text-xl font-serif text-[#D4AF37] mb-2">SECTION 4 - MODIFICATIONS TO SERVICE & PRICES</h2>
-              <p>
-                Prices of our products are subject to change without notice. We reserve the right to modify or discontinue any product, offer, service, or content at any time without notice. We shall not be liable to you or any third party for any price change, product modification, suspension, or discontinuation of service.
-              </p>
-            </div>
-
-            <div>
-              <h2 className="text-xl font-serif text-[#D4AF37] mb-2">SECTION 5 - PRODUCTS OR SERVICES</h2>
-              <p>
-                Certain products may be available exclusively online through our website. These products may have limited quantities and are subject to return or exchange only according to our Return and Refund Policy. We have made every effort to display product colors and images as accurately as possible. Actual product color, finish, texture, and size may slightly vary. We reserve the right to limit the sales of our products or Services to any person, geographic region, or jurisdiction.
-              </p>
-            </div>
-
-            <div>
-              <h2 className="text-xl font-serif text-[#D4AF37] mb-2">SECTION 6 - ACCURACY OF BILLING & ACCOUNT INFORMATION</h2>
-              <p>
-                We reserve the right to refuse or cancel any order placed with us. We may limit or cancel quantities purchased per person, per household, or per order. You agree to provide current, complete, and accurate purchase and account information for all orders placed on our website.
-              </p>
-            </div>
-
-            <div>
-              <h2 className="text-xl font-serif text-[#D4AF37] mb-2">SECTION 7 - OPTIONAL TOOLS & THIRD-PARTY LINKS</h2>
-              <p>
-                We may provide you with access to third-party tools such as payment gateways, analytics tools, courier tools, or other service tools over which we neither monitor nor have any control. We are not liable for any harm or damages related to the purchase or use of goods, services, resources, content, or any other transactions made in connection with any third-party websites or services.
-              </p>
-            </div>
-
-            <div>
-              <h2 className="text-xl font-serif text-[#D4AF37] mb-2">SECTION 8 - USER SUBMISSIONS & FEEDBACK</h2>
-              <p>
-                If you send creative ideas, suggestions, proposals, plans, reviews, feedback, or other materials, you agree that we may, at any time, without restriction, edit, copy, publish, distribute, translate, and otherwise use any comments that you forward to us.
-              </p>
-            </div>
-
-            <div>
-              <h2 className="text-xl font-serif text-[#D4AF37] mb-2">SECTION 9 - PERSONAL INFORMATION</h2>
-              <p>
-                Your submission of personal information through our website is governed by our Privacy Policy.
-              </p>
-            </div>
-
-            <div>
-              <h2 className="text-xl font-serif text-[#D4AF37] mb-2">SECTION 10 - ERRORS, INACCURACIES, & OMISSIONS</h2>
-              <p>
-                Occasionally, there may be information on our website that contains typographical errors, inaccuracies, or omissions. We reserve the right to correct any errors, inaccuracies, or omissions, and to change, update, or cancel orders if any information is inaccurate.
-              </p>
-            </div>
-
-            <div>
-              <h2 className="text-xl font-serif text-[#D4AF37] mb-2">SECTION 11 - PROHIBITED USES</h2>
-              <p>
-                You are prohibited from using our website or its content for any unlawful purpose, to violate any laws, to infringe intellectual property rights, to submit false or misleading information, to upload harmful code or viruses, or to collect personal information of others.
-              </p>
-            </div>
-
-            <div className="bg-[#0C3A2E]/40 border border-yellow-500/20 p-6 rounded-xl">
-              <h2 className="text-xl font-serif text-[#D4AF37] mb-3">SECTION 12 - DISCLAIMER & INSTALLATION</h2>
-              <p className="mb-3">
-                We do not guarantee that your use of our website or service will be uninterrupted, timely, secure, or error-free. Pavira Signature shall not be liable for any direct, indirect, incidental, special, or consequential damages.
-              </p>
-              <p className="text-sm">
-                <strong className="text-yellow-500">Installation Disclaimer:</strong> Our wall décor items and multi-component setups require proper wall fixing. Pavira Signature is strictly not liable for any damage to walls, property, or the artwork itself resulting from improper installation, failure to use appropriate mounting hardware, or incorrect wall-fixing techniques.
-              </p>
-            </div>
-
-            <div>
-              <h2 className="text-xl font-serif text-[#D4AF37] mb-2">SECTION 13 - INDEMNIFICATION</h2>
-              <p>
-                You agree to indemnify and hold harmless Pavira Signature, its owners, team members, partners, suppliers, and service providers from any claim or demand arising out of your breach of these Terms of Service.
-              </p>
-            </div>
-
-            <div>
-              <h2 className="text-xl font-serif text-[#D4AF37] mb-2">SECTION 14 - SEVERABILITY</h2>
-              <p>
-                In the event that any provision of these Terms of Service is determined to be unlawful, void or unenforceable, such provision shall nonetheless be enforceable to the fullest extent permitted by applicable law, and the unenforceable portion shall be deemed to be severed from these Terms of Service.
-              </p>
-            </div>
-
-            <div>
-              <h2 className="text-xl font-serif text-[#D4AF37] mb-2">SECTION 15 - TERMINATION</h2>
-              <p>
-                These Terms of Service are effective unless terminated by either you or us. If we believe that you have failed to comply with any term or provision of these Terms of Service, we may terminate your access to our website or services without notice.
-              </p>
-            </div>
-
-            <div>
-              <h2 className="text-xl font-serif text-[#D4AF37] mb-2">SECTION 16 - ENTIRE AGREEMENT</h2>
-              <p>
-                These Terms of Service, along with our policies posted on this website, constitute the entire agreement between you and Pavira Signature regarding the use of our website and services.
-              </p>
-            </div>
-
-            <div>
-              <h2 className="text-xl font-serif text-[#D4AF37] mb-2">SECTION 17 - GOVERNING LAW & JURISDICTION</h2>
-              <p>
-                These Terms of Service and any separate agreements shall be governed by and construed in accordance with the laws of India. Any disputes shall be subject to the exclusive jurisdiction of the courts in <strong className="text-[#D4AF37]">Ahmedabad, Gujarat, India</strong>.
-              </p>
-            </div>
-
-            <div>
-              <h2 className="text-xl font-serif text-[#D4AF37] mb-2">SECTION 18 - CHANGES TO TERMS OF SERVICE</h2>
-              <p>
-                You can review the most current version of the Terms of Service at any time on this page. We reserve the right to update, change or replace any part of these Terms of Service by posting updates on our website. Your continued use of our website following any changes means you accept those changes.
-              </p>
-            </div>
-
-            <hr className="border-[#D4AF37]/20" />
-
-            <div className="bg-[#0C3A2E]/50 border border-[#D4AF37]/10 p-6 rounded-2xl text-sm">
-              <h2 className="text-xl font-serif text-[#D4AF37] mb-4">SECTION 19 - CONTACT INFORMATION</h2>
-              <div className="space-y-1 font-normal text-[#F9F6F0]/80">
-                <p><strong>Email:</strong> <a href="mailto:care@pavirasignature.in" className="hover:text-[#D4AF37] underline transition-colors">care@pavirasignature.in</a></p>
-                <p><strong>Location:</strong> Ahmedabad, Gujarat, India</p>
-              </div>
-            </div>
-          </div>
         </div>
-      </main>
-      <Footer />
-    </div>
+
+        <div>
+          <h2 className="text-2xl font-brand text-[#1A1A1A] mb-2">Section 3 — Accuracy &amp; Timeliness of Information</h2>
+          <p>
+            We make reasonable efforts to ensure specifications, sizing charts, and studio notes are accurate and current. Material on this website is provided for general information, and reliance without confirming project-specific tolerances with our concierge is at your own discretion.
+          </p>
+        </div>
+
+        <div>
+          <h2 className="text-2xl font-brand text-[#1A1A1A] mb-2">Section 4 — Modifications to Service &amp; Prices</h2>
+          <p>
+            Product prices and availability are subject to change without prior notice. We reserve the right to modify, suspend, or discontinue any collection, specification, or service without liability to you or any third party.
+          </p>
+        </div>
+      </section>
+
+      <section id="products-billing" className="scroll-mt-28 pt-6 border-t border-[#1A1A1A]/10 space-y-6">
+        <div>
+          <h2 className="text-2xl font-brand text-[#1A1A1A] mb-2">Section 5 — Products &amp; Finish Variations</h2>
+          <p>
+            Certain designs are crafted exclusively online in limited studio batches and are subject to return or replacement strictly according to our Return &amp; Refund Policy. While we calibrate product photography carefully, slight variations in metallic sheen, finish texture, display color calibration, and handcrafted dimensions may occur. We reserve the right to limit sales quantities by customer or region.
+          </p>
+        </div>
+
+        <div>
+          <h2 className="text-2xl font-brand text-[#1A1A1A] mb-2">Section 6 — Accuracy of Billing &amp; Account Information</h2>
+          <p>
+            We reserve the right to decline, limit, or cancel orders that appear fraudulent, unauthorized, or intended for unauthorized commercial resale. You agree to provide accurate, complete billing, delivery address, and contact details for all orders and promptly maintain current account records.
+          </p>
+        </div>
+      </section>
+
+      <section id="third-party-tools" className="scroll-mt-28 pt-6 border-t border-[#1A1A1A]/10 space-y-6">
+        <div>
+          <h2 className="text-2xl font-brand text-[#1A1A1A] mb-2">Section 7 — Third-Party Payment &amp; Logistics Tools</h2>
+          <p>
+            Payment processing, analytics, and courier tracking involve third-party partners beyond our direct operational control. Usage of external payment portals or carrier links is subject to the respective provider&apos;s terms and policies.
+          </p>
+        </div>
+
+        <div>
+          <h2 className="text-2xl font-brand text-[#1A1A1A] mb-2">Section 8 — User Submissions &amp; Feedback</h2>
+          <p>
+            If you submit creative suggestions, installation photographs, reviews, or proposals, you grant Pavira Signature a non-exclusive right to review, respond to, or showcase permitted testimonials without compensation obligation.
+          </p>
+        </div>
+
+        <div>
+          <h2 className="text-2xl font-brand text-[#1A1A1A] mb-2">Section 9 — Personal Information</h2>
+          <p>
+            Your submission of personal information through the storefront is governed by our Privacy Policy.
+          </p>
+        </div>
+      </section>
+
+      <section id="errors-prohibited" className="scroll-mt-28 pt-6 border-t border-[#1A1A1A]/10 space-y-6">
+        <div>
+          <h2 className="text-2xl font-brand text-[#1A1A1A] mb-2">Section 10 — Errors, Inaccuracies &amp; Omissions</h2>
+          <p>
+            Occasionally our storefront may contain typographical errors or pricing discrepancies. We reserve the right to correct inaccuracies, update specifications, or cancel affected orders prior to dispatch (with a full refund if already charged).
+          </p>
+        </div>
+
+        <div>
+          <h2 className="text-2xl font-brand text-[#1A1A1A] mb-2">Section 11 — Prohibited Uses</h2>
+          <p>
+            You are prohibited from using our site or content for any unlawful activity, intellectual property infringement, submitting fabricated orders or false information, introducing malicious code, scraping pricing/customer data, or circumventing security and rate-limiting controls.
+          </p>
+        </div>
+      </section>
+
+      <section id="installation-disclaimer" className="scroll-mt-28 pt-6 border-t border-[#1A1A1A]/10 space-y-4">
+        <h2 className="text-2xl font-brand text-[#1A1A1A]">Section 12 — Disclaimer &amp; Wall Installation</h2>
+        <p>
+          We do not warrant that access to our website will be uninterrupted or error-free. To the maximum extent permitted by law, Pavira Signature shall not be liable for indirect, incidental, or consequential damages arising from site usage or delayed transit.
+        </p>
+        <div className="bg-[#F9F6F0] border-l-2 border-[#D4AF37] p-5">
+          <p className="text-xs uppercase tracking-[0.18em] font-semibold text-[#0C3A2E] mb-1">
+            Installation Responsibility
+          </p>
+          <p className="text-sm text-[#1A1A1A]/85">
+            Architectural metal art, clocks, and multi-panel setups require appropriate masonry/drywall anchors suited to your wall structure. Pavira Signature is not liable for damage to walls, property, or artwork caused by improper installation, inadequate mounting fasteners, or incorrect hanging techniques.
+          </p>
+        </div>
+      </section>
+
+      <section id="legal-governance" className="scroll-mt-28 pt-6 border-t border-[#1A1A1A]/10 space-y-6">
+        <div>
+          <h2 className="text-2xl font-brand text-[#1A1A1A] mb-2">Section 13 — Indemnification</h2>
+          <p>
+            You agree to indemnify and hold harmless Pavira Signature, its proprietors, employees, artisans, and service partners from claims arising out of your breach of these Terms or violation of applicable law.
+          </p>
+        </div>
+
+        <div>
+          <h2 className="text-2xl font-brand text-[#1A1A1A] mb-2">Section 14 — Severability</h2>
+          <p>
+            If any provision of these Terms is deemed unlawful or unenforceable, the remaining provisions shall continue in full force and effect to the maximum extent permitted by law.
+          </p>
+        </div>
+
+        <div>
+          <h2 className="text-2xl font-brand text-[#1A1A1A] mb-2">Section 15 — Termination</h2>
+          <p>
+            Obligations incurred prior to termination survive termination. We reserve the right to suspend or terminate access if these Terms are breached.
+          </p>
+        </div>
+
+        <div>
+          <h2 className="text-2xl font-brand text-[#1A1A1A] mb-2">Section 16 — Entire Agreement</h2>
+          <p>
+            These Terms of Service, together with our Privacy, Shipping, and Return Policies, constitute the entire agreement between you and Pavira Signature regarding storefront use and purchases.
+          </p>
+        </div>
+
+        <div>
+          <h2 className="text-2xl font-brand text-[#1A1A1A] mb-2">Section 17 — Governing Law &amp; Jurisdiction</h2>
+          <p>
+            These Terms of Service and all transactions shall be governed by the laws of India, with exclusive jurisdiction vested in the courts of{" "}
+            <strong className="font-semibold text-[#0C3A2E]">Ahmedabad, Gujarat, India</strong>.
+          </p>
+        </div>
+      </section>
+
+      <section id="changes-contact" className="scroll-mt-28 pt-6 border-t border-[#1A1A1A]/10 space-y-4">
+        <h2 className="text-2xl font-brand text-[#1A1A1A]">Section 18 &amp; 19 — Updates &amp; Contact Information</h2>
+        <p>
+          You may review the current version of these Terms at any time on this page. Continued use of the website following posted updates constitutes acceptance of the revised Terms. Questions regarding these Terms of Service may be sent to{" "}
+          <a href="mailto:care@pavirasignature.in" className="text-[#0C3A2E] font-medium underline underline-offset-4 hover:text-[#D4AF37]">
+            care@pavirasignature.in
+          </a>
+          .
+        </p>
+      </section>
+    </PolicyLayout>
   );
 }

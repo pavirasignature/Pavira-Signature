@@ -1,152 +1,153 @@
 import type { Metadata } from "next";
-import Header from "@/components/navigation/Header";
-import Footer from "@/components/navigation/Footer";
+import PolicyLayout from "@/components/layout/PolicyLayout";
 
 export const metadata: Metadata = {
   title: "Return & Refund Policy | Pavira Signature",
   description:
-    "Learn about our return, refund, and replacement policies at Pavira Signature for handcrafted home decor products.",
+    "Learn about our return, refund, cancellation, and replacement policies at Pavira Signature for handcrafted home decor products.",
   alternates: {
     canonical: "https://pavirasignature.in/refund-policy",
   },
   openGraph: {
     title: "Return & Refund Policy | Pavira Signature",
     description:
-      "Learn about our return, refund, and replacement policies at Pavira Signature for handcrafted home decor products.",
+      "Learn about our return, refund, cancellation, and replacement policies at Pavira Signature for handcrafted home decor products.",
     url: "https://pavirasignature.in/refund-policy",
   },
 };
 
+const TOC = [
+  { id: "return-window", label: "1. Return Window & Unboxing Proof" },
+  { id: "damaged-wrong", label: "2. Damaged, Wrong, or Incomplete Items" },
+  { id: "change-of-mind", label: "3. Handmade Variations & Change of Mind" },
+  { id: "non-returnable", label: "4. Non-Returnable Items" },
+  { id: "refund-timeline", label: "5. Refund Processing & Timelines" },
+  { id: "exchange", label: "6. Replacements & Exchanges" },
+  { id: "cancellation", label: "7. Order Cancellation Window" },
+  { id: "custom-orders", label: "8. Custom Commissioned Orders" },
+];
+
 export default function RefundPolicyPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-[#07241D] text-[#F9F6F0] relative overflow-hidden">
-      {/* Background Gradient */}
-      <div className="fixed inset-0 bg-[radial-gradient(circle_at_center,rgba(212,175,55,0.1)_0%,rgba(11,59,46,1)_100%)] z-0 pointer-events-none" />
-      <Header />
-      <main className="flex-grow pt-32 pb-24 relative z-10">
-        <div className="container mx-auto px-6 max-w-4xl">
-          <h1 className="text-4xl md:text-5xl font-serif text-transparent bg-clip-text bg-gradient-to-r from-[#F9F6F0] via-[#D4AF37] to-[#F9F6F0] mb-4 text-center">
-            Return & Refund Policy
-          </h1>
-          <p className="text-center text-[#D4AF37]/80 text-sm tracking-widest uppercase mb-12">
-            Pavira Signature — The Art of Luxury
+    <PolicyLayout
+      activePath="/refund-policy"
+      eyebrow="Client Care & Protection"
+      title="Return & Refund Policy"
+      subtitle="Clear guidelines covering returns, transit damage replacements, order cancellations, and refund timelines for Pavira Signature décor pieces."
+      toc={TOC}
+    >
+      <div className="space-y-4">
+        <p>
+          At <strong className="font-semibold text-[#0C3A2E]">Pavira Signature</strong>, every wall clock, layered mandala, and metallic artwork undergoes multi-point inspection before dispatch. If your order arrives damaged or does not match what you ordered, our studio team is here to assist promptly.
+        </p>
+        <p>
+          Please review dimensions, finish notes, and product descriptions carefully before confirming your order.
+        </p>
+      </div>
+
+      <section id="return-window" className="scroll-mt-28 pt-6 border-t border-[#1A1A1A]/10 space-y-4">
+        <h2 className="text-2xl font-brand text-[#1A1A1A]">1. Return Window &amp; Requirements</h2>
+        <p>
+          Return or replacement requests must be raised within <strong className="font-semibold text-[#0C3A2E]">48 hours of delivery</strong> (or within our standard 14-day window for eligible sealed items in unused original condition). Returned pieces must remain unused, uninstalled, and undamaged in their original packaging with all mounting hardware, tags, and invoice included.
+        </p>
+        <div className="bg-[#F9F6F0] border-l-2 border-[#D4AF37] p-5">
+          <p className="text-xs uppercase tracking-[0.18em] font-semibold text-[#0C3A2E] mb-1">
+            Mandatory Unboxing Verification
           </p>
+          <p className="text-sm text-[#1A1A1A]/85">
+            To process any return or damage replacement, you must share a <strong>continuous, unedited unboxing video</strong> clearly showing the outer shipping label and packaging condition alongside photographs of the item.
+          </p>
+        </div>
+        <p>
+          To initiate a request, email{" "}
+          <a href="mailto:care@pavirasignature.in" className="text-[#0C3A2E] font-medium underline underline-offset-4 hover:text-[#D4AF37]">
+            care@pavirasignature.in
+          </a>{" "}
+          or message WhatsApp at <strong className="font-semibold text-[#1A1A1A]">+91 84878 16296</strong> with your order number and supporting media.
+        </p>
+      </section>
 
-          <div className="bg-[#112F24]/70 border border-[#D4AF37]/15 rounded-3xl p-8 md:p-12 backdrop-blur-2xl shadow-2xl space-y-8 font-light leading-relaxed text-[#F9F6F0]/90">
-            <p>
-              At <strong className="text-[#D4AF37]">Pavira Signature</strong>, we strive to provide high-quality wall décor products to our customers. However, if your online purchase is not quite right, we are here to help.
-            </p>
-            <p>
-              Please read all product details, sizes, colors, materials, and descriptions carefully before confirming your order.
-            </p>
+      <section id="damaged-wrong" className="scroll-mt-28 pt-6 border-t border-[#1A1A1A]/10 space-y-3">
+        <h2 className="text-2xl font-brand text-[#1A1A1A]">2. Wrong, Damaged, or Incomplete Products</h2>
+        <p>
+          If you receive an incorrect design, transit-damaged item, wrong size sent by our studio, missing hardware, or manufacturing defect, contact us within <strong className="font-semibold text-[#0C3A2E]">48 hours of delivery</strong> for a complimentary replacement. Please include:
+        </p>
+        <ul className="list-disc pl-6 space-y-1.5">
+          <li>Your Pavira Signature Order Number</li>
+          <li>Clear photographs of both the artwork and outer packaging</li>
+          <li>Unedited unboxing video and a brief description of the issue</li>
+        </ul>
+      </section>
 
-            <hr className="border-[#D4AF37]/20" />
+      <section id="change-of-mind" className="scroll-mt-28 pt-6 border-t border-[#1A1A1A]/10 space-y-3">
+        <h2 className="text-2xl font-brand text-[#1A1A1A]">3. Handmade Variations &amp; Change of Mind</h2>
+        <p>
+          Because our collections involve hand-brushed metals, natural birch layers, and studio coatings, subtle variations in surface grain, patina, or tone are natural hallmarks of handcrafted artistry.
+        </p>
+        <p>
+          Returns requested for &quot;change of mind&quot; or &quot;size mismatch&quot; are accepted only upon studio approval when the piece is completely unused, uninstalled, and sealed in original packaging. <strong className="font-semibold text-[#0C3A2E]">Reverse courier pickup charges in such cases are borne by the customer.</strong>
+        </p>
+      </section>
 
-            <div>
-              <h2 className="text-2xl font-serif text-[#D4AF37] mb-3">1. Return Policy</h2>
-              <p className="mb-4">
-                You can request a return or replacement within <strong className="text-[#D4AF37]">48 hours</strong> of receiving your order. The product must be unused, undamaged, and in its original packaging with all tags, accessories, fittings, invoice, and other items intact.
-              </p>
-              <div className="bg-[#0C3A2E]/40 border border-yellow-500/20 p-4 rounded-xl mb-4">
-                <p className="text-sm text-yellow-500 font-semibold mb-1">Important Requirement:</p>
-                <p className="text-sm">You must provide a <strong>clear unboxing video</strong> and <strong>clear images</strong> of the received product to process your return or replacement request.</p>
-              </div>
-              <p>
-                To initiate a return, please email us at <a href="mailto:care@pavirasignature.in" className="text-[#D4AF37] underline">care@pavirasignature.in</a> or WhatsApp at <strong className="text-[#D4AF37]">+91 8487816296</strong> with your order details and the reason for the return.
-              </p>
-            </div>
+      <section id="non-returnable" className="scroll-mt-28 pt-6 border-t border-[#1A1A1A]/10 space-y-3">
+        <h2 className="text-2xl font-brand text-[#1A1A1A]">4. Non-Returnable &amp; Non-Refundable Items</h2>
+        <p>
+          Except in verified cases of transit damage, manufacturing defect, or wrong item dispatched, the following are not eligible for return or refund:
+        </p>
+        <ul className="list-disc pl-6 space-y-1.5">
+          <li>Customized or personalized artworks</li>
+          <li>Made-to-order wall clocks and metal wall art</li>
+          <li>Canvas paintings commissioned to custom dimensions or finishes</li>
+          <li>Special-size architectural orders and bulk B2B consignments</li>
+          <li>Clearance or promotional sale items</li>
+          <li>Products that have been mounted, installed, scratched, altered, or exposed to moisture/cleaners</li>
+        </ul>
+      </section>
 
-            <div>
-              <h2 className="text-2xl font-serif text-[#D4AF37] mb-3">2. Wrong, Damaged, or Incomplete Products</h2>
-              <p className="mb-4">
-                If you receive a wrong item, damaged product, incorrect size sent by us, incomplete product, or product with a manufacturing defect, we will be happy to provide a replacement. Contact must be made within <strong className="text-[#D4AF37]">48 hours</strong> of receiving the product.
-              </p>
-              <p className="mb-2">Please share:</p>
-              <ul className="list-disc pl-6 space-y-1">
-                <li>Order number</li>
-                <li>Clear product and outer packaging photos</li>
-                <li>Unboxing video & Issue details</li>
-              </ul>
-            </div>
-
-            <div>
-              <h2 className="text-2xl font-serif text-[#D4AF37] mb-3">3. Change of Mind or Size Not as Required</h2>
-              <p className="mb-4">
-                As these are art and décor products, please note that there may be slight variations in look, finish, color, texture, and size. Minor variations are normal for handmade, hand-finished, customized, or made-to-order products.
-              </p>
-              <p>
-                Returns for &quot;changed my mind&quot; or &quot;size not as per requirement&quot; are accepted only if the product is unused, undamaged, in original packaging, and approved by our team. <strong className="text-[#D4AF37]">Return shipping costs in such cases will be borne by the customer.</strong>
-              </p>
-            </div>
-
-            <div>
-              <h2 className="text-2xl font-serif text-[#D4AF37] mb-3">4. Non-Returnable and Non-Refundable Items</h2>
-              <p className="mb-3">
-                The following products are not eligible for return, refund, or exchange unless they are damaged, defective, or wrongly delivered:
-              </p>
-              <ul className="list-disc pl-6 space-y-1">
-                <li>Customized and personalized products</li>
-                <li>Made-to-order wall clocks & wall arts</li>
-                <li>Canvas paintings made as per selected size or design</li>
-                <li>Special-size products & Bulk order products</li>
-                <li>Clearance or sale items</li>
-                <li>Products that have been used, installed, scratched, broken, washed, altered, or modified</li>
-              </ul>
-            </div>
-
-            <div>
-              <h2 className="text-2xl font-serif text-[#D4AF37] mb-3">5. Refund Policy</h2>
-              <p className="mb-4">
-                Once we receive and inspect the returned product, we will notify you about the approval or rejection of your refund. If approved, the refund will be processed within <strong className="text-[#D4AF37]">5 to 7 working days</strong>.
-              </p>
-              <ul className="list-disc pl-6 space-y-2 mb-4">
-                <li><strong>Prepaid Orders:</strong> Refund processed to the original payment method.</li>
-                <li><strong>COD Orders:</strong> Refund processed through bank transfer. The customer must share: Bank Name, Beneficiary Name, Account Number, IFSC Code, and Branch Name.</li>
-              </ul>
-              <p>
-                COD charges, payment gateway charges, and return pickup courier charges, if any, are <strong className="text-red-400">non-refundable</strong>.
-              </p>
-            </div>
-
-            <div>
-              <h2 className="text-2xl font-serif text-[#D4AF37] mb-3">6. Replacement & Exchange Policy</h2>
-              <p className="mb-3">
-                If you receive a damaged, defective, incorrect, or incomplete product, we offer a replacement for the same product after verification.
-              </p>
-              <p>
-                For exchanges (different design, size, or color), requests must be made within <strong className="text-[#D4AF37]">48 hours</strong> of delivery and require supporting images. Additional charges may apply depending on product price differences and <strong className="text-[#D4AF37]">return pickup costs</strong>.
-              </p>
-            </div>
-
-            <div>
-              <h2 className="text-2xl font-serif text-[#D4AF37] mb-3">7. Cancellation Policy</h2>
-              <p>
-                Customers must request a cancellation within <strong className="text-[#D4AF37]">4 hours</strong> of placing the order. Cancellations beyond this timeframe will not be accepted. For approved cancellations, a deduction of <strong className="text-[#D4AF37]">up to 20% of the order value</strong>, along with applicable transaction charges of up to 3% for prepaid orders, may apply. Once the order has been dispatched, it cannot be canceled.
-              </p>
-            </div>
-
-            <div>
-              <h2 className="text-2xl font-serif text-[#D4AF37] mb-3">8. Custom Product Orders</h2>
-              <p>
-                Custom products are non-refundable, non-cancellable, and non-exchangeable. They can only be replaced if they arrive incorrect, damaged, or defective (contact must be made within 24 hours with clear photos and an unboxing video).
-              </p>
-            </div>
-
-            <hr className="border-[#D4AF37]/20" />
-
-            <div className="bg-[#0C3A2E]/50 border border-[#D4AF37]/10 p-6 rounded-2xl text-sm">
-              <h2 className="text-xl font-serif text-[#D4AF37] mb-4">Support & Inquiries</h2>
-              <div className="space-y-1 font-normal text-[#F9F6F0]/80">
-                <p><strong>Email:</strong> <a href="mailto:care@pavirasignature.in" className="hover:text-[#D4AF37] underline transition-colors">care@pavirasignature.in</a></p>
-                <p><strong>WhatsApp:</strong> <a href="https://wa.me/918487816296" className="hover:text-[#D4AF37] underline transition-colors">+91 8487816296</a></p>
-                <p><strong>Location:</strong> Ahmedabad, Gujarat, India</p>
-                <p><strong>Opening Hours:</strong> Monday to Saturday, 10:00 AM - 6:00 PM</p>
-              </div>
-            </div>
+      <section id="refund-timeline" className="scroll-mt-28 pt-6 border-t border-[#1A1A1A]/10 space-y-4">
+        <h2 className="text-2xl font-brand text-[#1A1A1A]">5. Refund Policy &amp; Timelines</h2>
+        <p>
+          Once the returned consignment reaches our Ahmedabad studio and passes quality inspection, we will notify you of refund approval. Approved refunds are processed within <strong className="font-semibold text-[#0C3A2E]">5 to 7 working days</strong>:
+        </p>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="bg-[#F9F6F0] border border-[#1A1A1A]/10 p-5">
+            <h3 className="text-xs uppercase tracking-[0.18em] font-semibold text-[#0C3A2E] mb-2">
+              Prepaid Orders
+            </h3>
+            <p className="text-sm">Credited automatically back to the original payment method used at checkout.</p>
+          </div>
+          <div className="bg-[#F9F6F0] border border-[#1A1A1A]/10 p-5">
+            <h3 className="text-xs uppercase tracking-[0.18em] font-semibold text-[#0C3A2E] mb-2">
+              Cash on Delivery (COD)
+            </h3>
+            <p className="text-sm">Transferred via bank NEFT/IMPS after verification of Bank Name, Account Holder Name, Account Number, IFSC Code, and Branch.</p>
           </div>
         </div>
-      </main>
-      <Footer />
-    </div>
+        <p className="text-sm text-[#A85751] font-medium">
+          Note: COD handling fees, gateway processing fees, and reverse courier fees (where applicable) are non-refundable.
+        </p>
+      </section>
+
+      <section id="exchange" className="scroll-mt-28 pt-6 border-t border-[#1A1A1A]/10 space-y-3">
+        <h2 className="text-2xl font-brand text-[#1A1A1A]">6. Replacement &amp; Exchange Policy</h2>
+        <p>
+          Verified damaged, defective, incorrect, or incomplete orders receive a direct replacement of the same piece at zero additional charge. Exchanges for a different size, color, or finish must be requested within <strong className="font-semibold text-[#0C3A2E]">48 hours of delivery</strong> with photos; price differences and return pickup fees may apply.
+        </p>
+      </section>
+
+      <section id="cancellation" className="scroll-mt-28 pt-6 border-t border-[#1A1A1A]/10 space-y-3">
+        <h2 className="text-2xl font-brand text-[#1A1A1A]">7. Cancellation Policy</h2>
+        <p>
+          Cancellations may be requested within <strong className="font-semibold text-[#0C3A2E]">4 hours</strong> of placing an order. Beyond 4 hours or once dispatched, orders enter fabrication/transit and cannot be cancelled. For approved cancellations, a deduction of <strong className="font-semibold text-[#0C3A2E]">up to 20% of the order value</strong> alongside payment gateway transaction charges (up to 3% on prepaid orders) may apply.
+        </p>
+      </section>
+
+      <section id="custom-orders" className="scroll-mt-28 pt-6 border-t border-[#1A1A1A]/10 space-y-3">
+        <h2 className="text-2xl font-brand text-[#1A1A1A]">8. Custom &amp; Bespoke Commissions</h2>
+        <p>
+          Custom-dimensioned and bespoke pieces are fabricated specifically to client specifications and are non-refundable, non-cancellable, and non-exchangeable—except where verified as damaged, defective, or incorrect within 24–48 hours of delivery with unboxing video and photo proof.
+        </p>
+      </section>
+    </PolicyLayout>
   );
 }

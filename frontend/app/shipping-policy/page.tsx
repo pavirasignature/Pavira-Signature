@@ -1,115 +1,109 @@
 import type { Metadata } from "next";
-import Header from "@/components/navigation/Header";
-import Footer from "@/components/navigation/Footer";
+import PolicyLayout from "@/components/layout/PolicyLayout";
 
 export const metadata: Metadata = {
   title: "Shipping & Delivery Policy | Pavira Signature",
   description:
-    "Information about domestic and international shipping methods, timelines, and gallery-standard packaging for Pavira Signature orders.",
+    "Information about domestic and international shipping methods, timelines, and reinforced packaging for Pavira Signature orders.",
   alternates: {
     canonical: "https://pavirasignature.in/shipping-policy",
   },
   openGraph: {
     title: "Shipping & Delivery Policy | Pavira Signature",
     description:
-      "Information about domestic and international shipping methods, timelines, and gallery-standard packaging for Pavira Signature orders.",
+      "Information about domestic and international shipping methods, timelines, and reinforced packaging for Pavira Signature orders.",
     url: "https://pavirasignature.in/shipping-policy",
   },
 };
 
+const TOC = [
+  { id: "shipping-rates", label: "1. Shipping Rates Across India" },
+  { id: "order-processing", label: "2. Order Processing & Dispatch" },
+  { id: "courier-partners", label: "3. Insured Courier Partners" },
+  { id: "delivery-timeline", label: "4. Delivery Timelines & Tracking" },
+  { id: "custom-bulk", label: "5. Customized & Bulk Consignments" },
+];
+
 export default function ShippingPolicyPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-[#07241D] text-[#F9F6F0] relative overflow-hidden">
-      {/* Background Gradient */}
-      <div className="fixed inset-0 bg-[radial-gradient(circle_at_center,rgba(212,175,55,0.1)_0%,rgba(11,59,46,1)_100%)] z-0 pointer-events-none" />
-      <Header />
-      <main className="flex-grow pt-32 pb-24 relative z-10">
-        <div className="container mx-auto px-6 max-w-4xl">
-          <h1 className="text-4xl md:text-5xl font-serif text-transparent bg-clip-text bg-gradient-to-r from-[#F9F6F0] via-[#D4AF37] to-[#F9F6F0] mb-4 text-center">
-            Shipping Policy
-          </h1>
-          <p className="text-center text-[#D4AF37]/80 text-sm tracking-widest uppercase mb-12">
-            Pavira Signature — The Art of Luxury
-          </p>
+    <PolicyLayout
+      activePath="/shipping-policy"
+      eyebrow="Logistics & Crated Transit"
+      title="Shipping Policy"
+      subtitle="How every Pavira Signature artwork is reinforced, crated, insured, and delivered from our Ahmedabad workshop to homes and projects across India."
+      toc={TOC}
+    >
+      <div className="space-y-4">
+        <p>
+          At <strong className="font-semibold text-[#0C3A2E]">Pavira Signature</strong>, our priority is ensuring every sculptural wall clock, metal wall piece, and layered artwork reaches you safely and on schedule. All shipments leave our Ahmedabad workshop in shock-absorbing reinforced protective packaging.
+        </p>
+      </div>
 
-          <div className="bg-[#112F24]/70 border border-[#D4AF37]/15 rounded-3xl p-8 md:p-12 backdrop-blur-2xl shadow-2xl space-y-8 font-light leading-relaxed text-[#F9F6F0]/90">
-            <p>
-              Welcome to <strong className="text-[#D4AF37]">Pavira Signature</strong>!
+      <section id="shipping-rates" className="scroll-mt-28 pt-6 border-t border-[#1A1A1A]/10 space-y-4">
+        <h2 className="text-2xl font-brand text-[#1A1A1A]">1. Shipping Rates Across India</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="bg-[#F9F6F0] border border-[#1A1A1A]/10 p-5">
+            <p className="text-xs uppercase tracking-[0.2em] text-[#0C3A2E] font-semibold mb-1">
+              Orders ₹999 &amp; Above
             </p>
-            <p>
-              At Pavira Signature, our top priority is to deliver your product safely and as quickly as possible. We ship across India and provide free shipping on prepaid and COD orders, unless mentioned otherwise on the product page or during checkout.
+            <p className="text-2xl font-brand text-[#1A1A1A] mb-1">Complimentary (₹0)</p>
+            <p className="text-xs text-muted-foreground">Free insured shipping across India on eligible prepaid and COD orders.</p>
+          </div>
+          <div className="bg-[#F9F6F0] border border-[#1A1A1A]/10 p-5">
+            <p className="text-xs uppercase tracking-[0.2em] text-[#0C3A2E] font-semibold mb-1">
+              Orders Below ₹999
             </p>
-
-            <hr className="border-[#D4AF37]/20" />
-
-            <div>
-              <h2 className="text-2xl font-serif text-[#D4AF37] mb-4">Shipping Rates</h2>
-              <p>
-                For prepaid and COD orders, we charge no shipping and handling fee. <strong className="text-[#D4AF37]">Free shipping is included</strong> on eligible orders across India.
-              </p>
-            </div>
-
-            <div>
-              <h2 className="text-2xl font-serif text-[#D4AF37] mb-4">Order Processing</h2>
-              <p className="mb-4">
-                Time taken to dispatch a product depends on the type of product, size, quantity, customization, and availability.
-              </p>
-              <ul className="list-disc pl-6 space-y-2">
-                <li>
-                  General products like <strong className="text-[#D4AF37]">wall clocks, wall arts, canvas paintings, and designer home décor products</strong> are usually dispatched within <strong className="text-[#D4AF37]">1 to 2 working days</strong> after order confirmation.
-                </li>
-                <li>
-                  Large quantity orders, customized orders, handmade products, or special-size products may take more time. In such cases, the estimated dispatch timeline will be shared with the customer once the order is confirmed.
-                </li>
-                <li>
-                  Our business days are <strong className="text-[#D4AF37]">Monday to Saturday</strong>, excluding Sundays and public holidays.
-                </li>
-              </ul>
-            </div>
-
-            <div>
-              <h2 className="text-2xl font-serif text-[#D4AF37] mb-4">Courier Partners</h2>
-              <p>
-                We work with reputed courier partners for domestic deliveries across India. For remote locations where regular courier services are not available, delivery may be done through alternate courier services or India Post/Speed Post, depending on serviceability.
-              </p>
-            </div>
-
-            <div>
-              <h2 className="text-2xl font-serif text-[#D4AF37] mb-4">Delivery Time</h2>
-              <p className="mb-4">
-                For most serviceable pin codes, we try to deliver within <strong className="text-[#D4AF37]">5 to 8 working days</strong> after dispatch.
-              </p>
-              <p className="mb-4">
-                However, depending on the product size, delivery location, courier service, weather, strikes, festivals, remote location, stocking issues, or any other unforeseen circumstances, delivery may take longer.
-              </p>
-              <p>
-                Tracking details will be shared with you by email, SMS, or WhatsApp once your order is shipped.
-              </p>
-            </div>
-
-            <div>
-              <h2 className="text-2xl font-serif text-[#D4AF37] mb-4">Customized and Bulk Orders</h2>
-              <p>
-                For customized and bulk orders, customers are requested to contact us before placing the order. The above shipping timelines may not apply to customized, handmade, bulk, or made-to-order products. Customers will be informed about the production and delivery timeline upfront.
-              </p>
-            </div>
-
-            <hr className="border-[#D4AF37]/20" />
-
-            <div className="bg-[#0C3A2E]/50 border border-[#D4AF37]/10 p-6 rounded-2xl">
-              <h2 className="text-xl font-serif text-[#D4AF37] mb-4">Shipping Support</h2>
-              <p className="mb-2">For any shipping-related query, please contact us:</p>
-              <div className="space-y-1 text-sm text-[#F9F6F0]/80 font-normal">
-                <p><strong>Email:</strong> <a href="mailto:care@pavirasignature.in" className="hover:text-[#D4AF37] underline transition-colors">care@pavirasignature.in</a></p>
-                <p><strong>WhatsApp:</strong> <a href="https://wa.me/918487816296" className="hover:text-[#D4AF37] underline transition-colors">+91 8487816296</a></p>
-                <p><strong>Location:</strong> Ahmedabad, Gujarat, India</p>
-                <p><strong>Opening Hours:</strong> Monday to Saturday, 10:00 AM - 6:00 PM</p>
-              </div>
-            </div>
+            <p className="text-2xl font-brand text-[#1A1A1A] mb-1">Flat ₹99</p>
+            <p className="text-xs text-muted-foreground">Covers protective packaging and tracked pan-India delivery.</p>
           </div>
         </div>
-      </main>
-      <Footer />
-    </div>
+      </section>
+
+      <section id="order-processing" className="scroll-mt-28 pt-6 border-t border-[#1A1A1A]/10 space-y-3">
+        <h2 className="text-2xl font-brand text-[#1A1A1A]">2. Order Processing &amp; Dispatch</h2>
+        <p>
+          Dispatch lead time depends on product type, dimensions, finish curing, and order volume:
+        </p>
+        <ul className="list-disc pl-6 space-y-2">
+          <li>
+            Ready-to-ship catalog pieces (<strong className="font-medium text-[#1A1A1A]">wall clocks, wall arts, canvas paintings, and designer accents</strong>) are typically dispatched within <strong className="font-semibold text-[#0C3A2E]">1 to 2 working days</strong> after confirmation.
+          </li>
+          <li>
+            Large-format commissions, customized dimensions, multi-layer artworks, or bulk orders require dedicated studio finishing; your estimated dispatch schedule will be communicated upon order confirmation.
+          </li>
+          <li>
+            Studio dispatch operates <strong className="font-medium text-[#1A1A1A]">Monday through Saturday</strong>, excluding Sundays and gazetted public holidays.
+          </li>
+        </ul>
+      </section>
+
+      <section id="courier-partners" className="scroll-mt-28 pt-6 border-t border-[#1A1A1A]/10 space-y-3">
+        <h2 className="text-2xl font-brand text-[#1A1A1A]">3. Insured Courier Partners</h2>
+        <p>
+          We partner with reputed surface and air logistics networks across India. For remote pin codes outside primary courier coverage, dispatch may be routed via trusted regional partners or India Post / Speed Post to ensure dependable last-mile delivery.
+        </p>
+      </section>
+
+      <section id="delivery-timeline" className="scroll-mt-28 pt-6 border-t border-[#1A1A1A]/10 space-y-3">
+        <h2 className="text-2xl font-brand text-[#1A1A1A]">4. Delivery Timelines &amp; Tracking</h2>
+        <p>
+          Across most serviceable Indian pin codes, delivery is completed within <strong className="font-semibold text-[#0C3A2E]">5 to 8 working days after dispatch</strong> (7–10 business days total from order placement).
+        </p>
+        <p>
+          Oversized wooden crated shipments, remote destinations, seasonal weather disruptions, regional holidays, or carrier delays may occasionally extend transit times. Tracking details are sent automatically via email, SMS, or WhatsApp once your parcel leaves our studio.
+        </p>
+      </section>
+
+      <section id="custom-bulk" className="scroll-mt-28 pt-6 border-t border-[#1A1A1A]/10 space-y-3">
+        <h2 className="text-2xl font-brand text-[#1A1A1A]">5. Customized &amp; Bulk Consignments</h2>
+        <p>
+          For custom dimensions, architectural niches, hospitality orders, or international shipments, please contact our studio prior to ordering via{" "}
+          <a href="mailto:care@pavirasignature.in" className="text-[#0C3A2E] font-medium underline underline-offset-4 hover:text-[#D4AF37]">
+            care@pavirasignature.in
+          </a>{" "}
+          or WhatsApp <strong className="font-semibold text-[#1A1A1A]">+91 84878 16296</strong> so we can confirm crating schedule and freight timelines upfront.
+        </p>
+      </section>
+    </PolicyLayout>
   );
 }
