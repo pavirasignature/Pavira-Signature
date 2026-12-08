@@ -325,7 +325,7 @@ export default function ProductsClient() {
                 <br />
                 <span className="italic font-light">That Inspire.</span>
               </h1>
-              <p className="text-sm md:text-base text-[#1A1A1A]/90 font-normal leading-relaxed max-w-md mb-8">
+              <p className="text-sm md:text-base text-[#1A1A1A] font-normal leading-relaxed max-w-md mb-8">
                 Discover statement pieces crafted to bring character, warmth and
                 timeless elegance to your interiors.
               </p>
