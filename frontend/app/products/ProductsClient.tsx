@@ -310,7 +310,7 @@ export default function ProductsClient() {
           sizes="100vw"
         />
         {/* Gradient Overlay */}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#F9F6F0]/95 via-[#F9F6F0]/80 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#F9F6F0]/95 via-[#F9F6F0]/85 to-transparent" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#F9F6F0]/40 via-transparent to-transparent" />
 
         {/* Hero Content */}
@@ -325,7 +325,7 @@ export default function ProductsClient() {
                 <br />
                 <span className="italic font-light">That Inspire.</span>
               </h1>
-              <p className="text-sm md:text-base text-[#1A1A1A]/70 font-light leading-relaxed max-w-md mb-8">
+              <p className="text-sm md:text-base text-[#1A1A1A]/90 font-normal leading-relaxed max-w-md mb-8">
                 Discover statement pieces crafted to bring character, warmth and
                 timeless elegance to your interiors.
               </p>
