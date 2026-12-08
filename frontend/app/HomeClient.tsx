@@ -7,6 +7,7 @@ import { productService, featuredProductService } from "@/lib/services";
 import ProductCard, { ProductSkeleton } from "@/components/ProductCard";
 import QuickViewModal from "@/components/QuickViewModal";
 import { HOME_AEO_FAQS } from "@/lib/aeoFaqData";
+import { STATIC_MEDIA } from "@/lib/staticMedia";
 import {
   ArrowRight,
   CheckCircle2,
@@ -45,29 +46,25 @@ export default function HomeClient() {
       title: "Wall Clocks",
       slug: "wall-clocks",
       desc: "Silent sweep, architectural timepieces",
-      image:
-        "https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/products/aura-silent-brushed-gold-wall-clock.jpg",
+      image: STATIC_MEDIA.wallClock,
     },
     {
       title: "Wall Art",
       slug: "wall-arts",
       desc: "Layered metal and precision-cut panels",
-      image:
-        "https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/products/eternal-gilded-lotus-wall-art.jpg",
+      image: STATIC_MEDIA.lotusWallArt,
     },
     {
       title: "Canvas",
       slug: "canvas",
       desc: "Textured mixed-media wall canvasses",
-      image:
-        "https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/collections/canvas-art.jpg",
+      image: STATIC_MEDIA.canvasArt,
     },
     {
       title: "Designer Décor",
       slug: "designer-decor",
       desc: "Accent pieces and handcrafted accents",
-      image:
-        "https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/collections/designer-decor.jpg",
+      image: STATIC_MEDIA.designerDecor,
     },
   ];
 
@@ -137,8 +134,7 @@ export default function HomeClient() {
       room: "Entryway",
       desc: "Statement pieces making an immediate, memorable first impression.",
       link: "/products?category=designer-decor",
-      image:
-        "https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/collections/decorative-mirrors.jpg",
+      image: STATIC_MEDIA.decorativeMirrors,
     },
   ];
 
@@ -338,6 +334,7 @@ export default function HomeClient() {
                     src={cat.image}
                     alt={cat.title}
                     fill
+                    placeholder="blur"
                     sizes="(max-width: 768px) 100vw, 25vw"
                     className="object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-out"
                   />

@@ -14,6 +14,15 @@
   "cleanUrls": true,
   "headers": [
     {
+      "source": "/((?!_next/static).*\\.(?:jpg|jpeg|png|webp|avif|woff2))",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=2592000, stale-while-revalidate=31536000"
+        }
+      ]
+    },
+    {
       "source": "/(.*)",
       "headers": [
         {

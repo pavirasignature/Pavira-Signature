@@ -12,6 +12,7 @@ const nextConfig = {
 
   // ─── Image optimization ───
   images: {
+    formats: ["image/avif", "image/webp"],
 
     remotePatterns: [
       {
@@ -48,11 +49,34 @@ const nextConfig = {
     ],
     dangerouslyAllowSVG: true,
     contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
-    // Smaller device sizes for faster loading on mobile
-    deviceSizes: [640, 750, 828, 1080, 1200, 1920],
+    // Balanced device sizes for crisp hero & card delivery without oversized payloads
+    deviceSizes: [640, 750, 828, 1080, 1200, 1440, 1920],
     imageSizes: [16, 32, 48, 64, 96, 128, 256],
-    // Cache optimized images for 60 days
-    minimumCacheTTL: 60 * 60 * 24 * 60,
+    // Cache optimized images for 1 year at edge & browser
+    minimumCacheTTL: 60 * 60 * 24 * 365,
+  },
+
+  async headers() {
+    return [
+      {
+        source: "/:path*\\.(jpg|jpeg|png|webp|avif|woff2)",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=2592000, stale-while-revalidate=31536000",
+          },
+        ],
+      },
+      {
+        source: "/_next/static/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+    ];
   },
 
   env: {

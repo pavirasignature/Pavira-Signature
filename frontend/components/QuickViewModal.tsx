@@ -49,9 +49,7 @@ const getProductGalleryImages = (product: any): string[] => {
     }
   }
   if (urls.length === 0) {
-    urls.push(
-      "https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/products/eternal-gilded-lotus-wall-art.jpg"
-    );
+    urls.push("/products/eternal-gilded-lotus-wall-art.jpg");
   }
   return urls;
 };

@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { STATIC_MEDIA } from "@/lib/staticMedia";
 import { ArrowRight, CheckCircle2, Factory, Hammer, Award, Compass } from "lucide-react";
 
 const craftsmanshipSteps = [
@@ -107,11 +108,13 @@ export default function AboutClient() {
 
             <div className="lg:col-span-6 relative aspect-[4/3] w-full overflow-hidden bg-muted border border-border">
               <Image
-                src="https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/collections/about-craftsmanship.jpg"
+                src={STATIC_MEDIA.aboutCraftsmanship}
                 alt="Master artisan hand-finishing architectural layered wall decor in our studio"
                 fill
                 priority
-                unoptimized
+                fetchPriority="high"
+                placeholder="blur"
+                quality={80}
                 sizes="(max-width: 1024px) 100vw, 50vw"
                 className="object-cover object-center"
               />

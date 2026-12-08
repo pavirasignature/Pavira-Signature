@@ -62,12 +62,12 @@ const getProductImage = (product: Product) => {
   }
 
   const name = product.name.toLowerCase();
-  if (name.includes("lotus") || name.includes("wall art")) return "https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/products/eternal-gilded-lotus-wall-art.jpg";
-  if (name.includes("clock")) return "https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/products/aura-silent-brushed-gold-wall-clock.jpg";
-  if (name.includes("mandala")) return "https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/products/sacred-geometry-3d-mandala.jpg";
-  if (name.includes("candle") || name.includes("scented")) return "https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/products/royal-scented-luxury-candle-set.jpg";
-  if (name.includes("panels") || name.includes("panel") || name.includes("mdf")) return "https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/products/majestic-metallic-cnc-wall-panel.jpg";
-  if (name.includes("grill") || name.includes("door")) return "https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/products/imperial-rustproof-main-door-grill.jpg";
+  if (name.includes("lotus") || name.includes("wall art")) return "/products/eternal-gilded-lotus-wall-art.jpg";
+  if (name.includes("clock")) return "/products/aura-silent-brushed-gold-wall-clock.jpg";
+  if (name.includes("mandala")) return "/products/sacred-geometry-3d-mandala.jpg";
+  if (name.includes("candle") || name.includes("scented")) return "/products/royal-scented-luxury-candle-set.jpg";
+  if (name.includes("panels") || name.includes("panel") || name.includes("mdf")) return "/products/majestic-metallic-cnc-wall-panel.jpg";
+  if (name.includes("grill") || name.includes("door")) return "/products/imperial-rustproof-main-door-grill.jpg";
 
   return config.images.productPlaceholder;
 };

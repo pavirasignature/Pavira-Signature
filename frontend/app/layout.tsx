@@ -76,6 +76,24 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <head>
         <link
+          rel="preconnect"
+          href="https://rpyviraphzesrexovccp.supabase.co"
+          crossOrigin="anonymous"
+        />
+        <link
+          rel="dns-prefetch"
+          href="https://rpyviraphzesrexovccp.supabase.co"
+        />
+        <link
+          rel="preconnect"
+          href="https://res.cloudinary.com"
+          crossOrigin="anonymous"
+        />
+        <link
+          rel="dns-prefetch"
+          href="https://res.cloudinary.com"
+        />
+        <link
           rel="preload"
           href="/fonts/nunito-latin.woff2"
           as="font"

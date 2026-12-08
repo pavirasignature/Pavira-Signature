@@ -86,8 +86,8 @@ export const config = {
 
   // Image fallbacks
   images: {
-    productPlaceholder: 'https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/products/eternal-gilded-lotus-wall-art.jpg',
-    categoryPlaceholder: 'https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/collections/designer-decor.jpg',
+    productPlaceholder: '/products/eternal-gilded-lotus-wall-art.jpg',
+    categoryPlaceholder: '/collections/designer-decor.jpg',
     userAvatar: 'https://ui-avatars.com/api/?name=User&background=D4AF37&color=1B2D20',
   },
 

@@ -50,18 +50,18 @@ const getCategoryImg = (slug: string, apiImg?: any) => {
 
   const s = slug.toLowerCase();
   if (s.includes("wall-art"))
-    return "https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/products/eternal-gilded-lotus-wall-art.jpg";
+    return "/products/eternal-gilded-lotus-wall-art.jpg";
   if (s.includes("clock"))
-    return "https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/products/aura-silent-brushed-gold-wall-clock.jpg";
+    return "/products/aura-silent-brushed-gold-wall-clock.jpg";
   if (s.includes("layer"))
-    return "https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/products/sacred-geometry-3d-mandala.jpg";
+    return "/products/sacred-geometry-3d-mandala.jpg";
   if (s.includes("gift"))
-    return "https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/products/royal-scented-luxury-candle-set.jpg";
+    return "/products/royal-scented-luxury-candle-set.jpg";
   if (s.includes("mdf"))
-    return "https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/products/majestic-metallic-cnc-wall-panel.jpg";
+    return "/products/majestic-metallic-cnc-wall-panel.jpg";
   if (s.includes("door") || s.includes("grill"))
-    return "https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/products/imperial-rustproof-main-door-grill.jpg";
-  return "https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/collections/designer-decor.jpg";
+    return "/products/imperial-rustproof-main-door-grill.jpg";
+  return "/collections/designer-decor.jpg";
 };
 
 export default function CategoriesSection() {

@@ -6,6 +6,7 @@ import Link from "next/link";
 import ProductCard, { ProductSkeleton } from "@/components/ProductCard";
 import QuickViewModal from "@/components/QuickViewModal";
 import { productService, categoryService, contactService } from "@/lib/services";
+import { STATIC_MEDIA } from "@/lib/staticMedia";
 import {
   Search,
   ArrowRight,
@@ -27,50 +28,42 @@ const COLLECTION_TILES = [
   {
     title: "Wall Clocks",
     slug: "wall-clocks",
-    image:
-      "https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/products/aura-silent-brushed-gold-wall-clock.jpg",
+    image: STATIC_MEDIA.wallClock,
   },
   {
     title: "Wall Art",
     slug: "wall-arts",
-    image:
-      "https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/products/eternal-gilded-lotus-wall-art.jpg",
+    image: STATIC_MEDIA.lotusWallArt,
   },
   {
     title: "Canvas Art",
     slug: "canvas",
-    image:
-      "https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/collections/canvas-art.jpg",
+    image: STATIC_MEDIA.canvasArt,
   },
   {
     title: "Decorative Mirrors",
     slug: "decorative-mirrors",
-    image:
-      "https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/collections/decorative-mirrors.jpg",
+    image: STATIC_MEDIA.decorativeMirrors,
   },
   {
     title: "Sculptural Décor",
     slug: "sculptural-decor",
-    image:
-      "https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/products/sacred-geometry-3d-mandala.jpg",
+    image: STATIC_MEDIA.mandala,
   },
   {
     title: "New Arrivals",
     slug: "__new",
-    image:
-      "https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/products/majestic-metallic-cnc-wall-panel.jpg",
+    image: STATIC_MEDIA.cncPanel,
   },
   {
     title: "Best Sellers",
     slug: "__best",
-    image:
-      "https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/products/royal-scented-luxury-candle-set.jpg",
+    image: STATIC_MEDIA.candleSet,
   },
   {
     title: "Custom Designs",
     slug: "__custom",
-    image:
-      "https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/collections/custom-designs.jpg",
+    image: STATIC_MEDIA.customDesigns,
   },
 ];
 
@@ -129,12 +122,12 @@ const STUDIO_STANDARDS = [
 
 /* ─── Instagram Images ─── */
 const INSTAGRAM_IMAGES = [
-  "https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/products/eternal-gilded-lotus-wall-art.jpg",
-  "https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/products/aura-silent-brushed-gold-wall-clock.jpg",
-  "https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/products/sacred-geometry-3d-mandala.jpg",
-  "https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/collections/canvas-art.jpg",
-  "https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/products/majestic-metallic-cnc-wall-panel.jpg",
-  "https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/collections/designer-decor.jpg",
+  STATIC_MEDIA.lotusWallArt,
+  STATIC_MEDIA.wallClock,
+  STATIC_MEDIA.mandala,
+  STATIC_MEDIA.canvasArt,
+  STATIC_MEDIA.cncPanel,
+  STATIC_MEDIA.designerDecor,
 ];
 
 /* ═══════════════════════════════════════ MAIN COMPONENT ═══════════════════════════════════════ */
@@ -303,13 +296,16 @@ export default function ProductsClient() {
   return (
     <div className="min-h-screen bg-[#F9F6F0] text-[#1A1A1A] overflow-x-hidden font-sans">
       {/* ────────────────────────── §1 COLLECTION HERO ────────────────────────── */}
-      <section className="relative w-full h-[70vh] md:h-[85vh] overflow-hidden">
+      <section className="relative w-full h-[70vh] md:h-[85vh] overflow-hidden bg-[#ECE5D8]">
         {/* Hero Image */}
         <Image
-          src="https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/collections/collections-hero.jpg"
+          src={STATIC_MEDIA.collectionsHero}
           alt="Luxury interior with Pavira Signature wall décor"
           fill
           priority
+          fetchPriority="high"
+          placeholder="blur"
+          quality={75}
           className="object-cover object-center"
           sizes="100vw"
         />
@@ -385,6 +381,7 @@ export default function ProductsClient() {
                   src={tile.image}
                   alt={tile.title}
                   fill
+                  placeholder="blur"
                   className="object-cover scale-100 group-hover/tile:scale-105 transition-transform duration-700"
                   sizes="(max-width: 640px) 50vw, 25vw"
                 />
@@ -735,9 +732,12 @@ export default function ProductsClient() {
         {/* Background decorative image */}
         <div className="absolute inset-0 opacity-10">
           <Image
-            src="https://rpyviraphzesrexovccp.supabase.co/storage/v1/object/public/uploads/collections/custom-designs.jpg"
+            src={STATIC_MEDIA.customDesigns}
             alt=""
             fill
+            placeholder="blur"
+            quality={60}
+            sizes="100vw"
             className="object-cover"
           />
         </div>
@@ -830,6 +830,7 @@ export default function ProductsClient() {
                   src={img}
                   alt="Pavira Signature interior"
                   fill
+                  placeholder="blur"
                   className="object-cover scale-100 group-hover/ig:scale-110 transition-transform duration-500"
                   sizes="(max-width: 768px) 33vw, 16vw"
                 />
