@@ -3,14 +3,15 @@
   "version": "1.0.0",
   "description": "Premium E-Commerce Platform for Home Decor Products",
   "private": true,
+  "engines": {
+    "node": "^20.19.0 || ^22.13.0 || >=24"
+  },
   "workspaces": [
     "backend",
     "frontend"
   ],
   "overrides": {
-    "cloudinary": "^2.10.0",
-    "glob": "^10.3.10",
-    "rimraf": "^5.0.5"
+    "cloudinary": "^2.10.0"
   },
   "allowScripts": {
     "msgpackr-extract": true,

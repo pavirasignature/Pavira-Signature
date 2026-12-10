@@ -32,12 +32,11 @@
     "jsonwebtoken": "^9.0.2",
     "mongoose": "^8.0.0",
     "multer": "^2.0.2",
-    "nodemailer": "^6.9.7",
+    "nodemailer": "^7.0.13",
     "pdfkit": "^0.14.0",
     "pg": "^8.23.0",
     "razorpay": "^2.9.8",
-    "stripe": "^14.0.0",
-    "uuid": "^8.3.2"
+    "stripe": "^14.0.0"
   },
   "devDependencies": {
     "multer-storage-cloudinary": "^4.0.0",

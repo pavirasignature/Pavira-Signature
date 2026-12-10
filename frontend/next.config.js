@@ -67,15 +67,6 @@ const nextConfig = {
           },
         ],
       },
-      {
-        source: "/_next/static/:path*",
-        headers: [
-          {
-            key: "Cache-Control",
-            value: "public, max-age=31536000, immutable",
-          },
-        ],
-      },
     ];
   },
 
@@ -99,11 +90,6 @@ const nextConfig = {
   // static prerendering of error pages (404/500) in Next.js 15 + React 19.
   // The experimental feature creates React 18-style elements incompatible with
   // React 19's static generation worker.
-
-  // Enforce ESLint and TypeScript checks during builds
-  eslint: {
-    ignoreDuringBuilds: false,
-  },
 
   typescript: {
     ignoreBuildErrors: false,

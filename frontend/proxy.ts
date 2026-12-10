@@ -6,17 +6,16 @@ let redirectsCache: Record<string, string> | null = null;
 let lastFetchTime = 0;
 const CACHE_TTL = 1000 * 60 * 5; // 5 minutes
 
-// Basic in-memory rate limiting map for the Edge instance
-// Note: In Vercel Edge, this is per-isolate. It's not perfectly global but it mitigates localized spam.
+// Basic in-memory rate limiting map for the current proxy instance.
 const ipRequestMap = new Map<string, { count: number; lastReset: number }>();
-const EDGE_RATE_LIMIT = 300; // max 300 hits per IP per minute per edge instance
+const EDGE_RATE_LIMIT = 300; // max 300 hits per IP per minute per proxy instance
 const EDGE_WINDOW_MS = 60 * 1000;
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const now = Date.now();
 
-  // 1. Edge-level rate limit and security check
+  // 1. Proxy-level rate limit and security check
   const ip = request.headers.get("x-forwarded-for") || "unknown";
   const userAgent = request.headers.get("user-agent") || "";
   
@@ -56,7 +55,7 @@ export async function middleware(request: NextRequest) {
     try {
       let apiUrl = process.env.BACKEND_URL || process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
       
-      // Edge middleware fetch needs an absolute URL. Prepend request origin if relative.
+      // Proxy fetch needs an absolute URL. Prepend request origin if relative.
       if (apiUrl.startsWith("/")) {
         const origin = request.nextUrl.origin;
         apiUrl = `${origin}${apiUrl}`;

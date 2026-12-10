@@ -71,7 +71,7 @@ export default function SearchOverlay() {
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: -24, opacity: 0 }}
               transition={{ duration: 0.25, ease: "easeOut" }}
-              className="relative w-full max-w-3xl bg-[#F9F6F0] border border-[#0C3A2E]/20 shadow-2xl overflow-hidden"
+              className="relative w-full max-w-3xl rounded-2xl bg-[#F9F6F0] border border-[#0C3A2E]/20 shadow-2xl overflow-hidden"
             >
               <form onSubmit={handleSearch} className="flex items-center p-2 md:p-4">
                 <div className="pl-4 md:pl-6 pr-3 md:pr-4 text-[#0C3A2E]">
